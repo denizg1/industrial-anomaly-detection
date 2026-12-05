@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "warmup_per_category": 3,
+  "review_capacity_ratios": [0.05, 0.10, 0.20],
+  "scenarios": [
+    {
+      "name": "nominal",
+      "speed_m_s": 1.0,
+      "distance_m": 0.30,
+      "injection_interval_s": 0.12,
+      "actuator_s": 0.03,
+      "safety_s": 0.01,
+      "review_point": {"distance_m": 0.45, "actuator_s": 0.03, "safety_s": 0.01},
+      "fallback_point": {"distance_m": 0.60, "actuator_s": 0.03, "safety_s": 0.01},
+      "review_capacity_ratio": 0.10,
+      "processing_times_s": [0.055, 0.075, 0.095]
+    },
+    {
+      "name": "tight_deadline",
+      "speed_m_s": 2.0,
+      "distance_m": 0.24,
+      "injection_interval_s": 0.085,
+      "actuator_s": 0.025,
+      "safety_s": 0.01,
+      "review_point": {"distance_m": 0.39, "actuator_s": 0.025, "safety_s": 0.01},
+      "fallback_point": {"distance_m": 0.54, "actuator_s": 0.025, "safety_s": 0.01},
+      "review_capacity_ratio": 0.10,
+      "processing_times_s": [0.045, 0.08, 0.095]
+    },
+    {
+      "name": "increased_processing",
+      "speed_m_s": 1.0,
+      "distance_m": 0.30,
+      "injection_interval_s": 0.12,
+      "actuator_s": 0.03,
+      "safety_s": 0.01,
+      "review_point": {"distance_m": 0.45, "actuator_s": 0.03, "safety_s": 0.01},
+      "fallback_point": {"distance_m": 0.60, "actuator_s": 0.03, "safety_s": 0.01},
+      "review_capacity_ratio": 0.10,
+      "processing_times_s": [0.090, 0.125, 0.160]
+    }
+  ]
+}

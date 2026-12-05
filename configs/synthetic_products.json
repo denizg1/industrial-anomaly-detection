@@ -1,0 +1,87 @@
+{
+  "thresholds": {
+    "metal_nut": {"tau": 0.60, "delta": 0.05},
+    "hazelnut": {"tau": 1.20, "delta": 0.10},
+    "bottle": {"tau": 2.50, "delta": 0.15}
+  },
+  "products": [
+    {
+      "product_id": "P1",
+      "category": "metal_nut",
+      "injection_time_s": 0,
+      "score": 0.15,
+      "timing": {
+        "conveyor_speed_m_s": 1,
+        "distance_to_rejector_m": 0.25,
+        "processing_time_s": 0.08,
+        "actuator_time_s": 0.03,
+        "safety_margin_s": 0.01
+      }
+    },
+    {
+      "product_id": "P2",
+      "category": "metal_nut",
+      "injection_time_s": 1,
+      "score": 0.85,
+      "timing": {
+        "conveyor_speed_m_s": 1,
+        "distance_to_rejector_m": 0.22,
+        "processing_time_s": 0.08,
+        "actuator_time_s": 0.03,
+        "safety_margin_s": 0.01
+      }
+    },
+    {
+      "product_id": "P3",
+      "category": "metal_nut",
+      "injection_time_s": 2,
+      "score": 0.75,
+      "timing": {
+        "conveyor_speed_m_s": 1,
+        "distance_to_rejector_m": 0.07,
+        "processing_time_s": 0.08,
+        "actuator_time_s": 0.03,
+        "safety_margin_s": 0.01
+      }
+    },
+    {
+      "product_id": "P4",
+      "category": "metal_nut",
+      "injection_time_s": 3,
+      "score": 0.55,
+      "timing": {
+        "conveyor_speed_m_s": 1,
+        "distance_to_rejector_m": 0.18,
+        "processing_time_s": 0.08,
+        "actuator_time_s": 0.03,
+        "safety_margin_s": 0.01
+      }
+    },
+    {
+      "product_id": "P5",
+      "category": "hazelnut",
+      "injection_time_s": 4,
+      "error": "invalid_image",
+      "timing": {
+        "conveyor_speed_m_s": 1,
+        "distance_to_rejector_m": 0.25,
+        "processing_time_s": 0.08,
+        "actuator_time_s": 0.03,
+        "safety_margin_s": 0.01
+      }
+    },
+    {
+      "product_id": "P6",
+      "category": "bottle",
+      "injection_time_s": 5,
+      "error": "inference_failure",
+      "timing": {
+        "conveyor_speed_m_s": 1,
+        "distance_to_rejector_m": 0.25,
+        "processing_time_s": 0.08,
+        "actuator_time_s": 0.03,
+        "safety_margin_s": 0.01
+      }
+    }
+  ]
+}

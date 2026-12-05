@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kamera istasyonu · Factory Vision</title>
+  <link rel="stylesheet" href="/station.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/station.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p>Factory Vision</p>
+        <h1>Görsel denetim</h1>
+      </div>
+      <div class="station-navigation">
+        <a class="station-link" href="/experiments" data-language-link>Deney karşılaştırması</a>
+        <label class="language-control" for="ui-language"><span>Dil</span>
+          <select id="ui-language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select>
+        </label>
+        <p id="model-status" class="model-status" role="status">Model yükleniyor</p>
+      </div>
+    </header>
+    <div class="station">
+      <section aria-label="Kamera görüntüsü">
+        <div class="viewport">
+          <p id="empty">Önizlemeyi açarak görüntüyü kontrol et.</p>
+          <video id="video" autoplay playsinline muted hidden></video>
+          <img id="preview" alt="Kamera önizlemesi" hidden>
+        </div>
+        <p id="status" role="status">Kamera seçenekleri yükleniyor.</p>
+        <ul id="belt-products" aria-label="Takip edilen ürünler" hidden></ul>
+      </section>
+      <section class="controls" aria-label="Yakalama ayarları">
+        <label for="source">Kamera kaynağı</label>
+        <select id="source">
+          <option value="iphone">iPhone / Mac kamerası</option>
+          <option value="android" disabled>Android · yerel Wi-Fi</option>
+          <option value="industrial" disabled>2D area-scan · endüstriyel PC</option>
+          <option value="file">Görüntü dosyası</option>
+        </select>
+        <div id="device-row" hidden>
+          <label for="device">Mac’te görünen kamera</label>
+          <select id="device"></select>
+        </div>
+        <div id="file-row" hidden>
+          <label for="image-file">JPEG veya PNG görüntüsü</label>
+          <input id="image-file" type="file" accept="image/jpeg,image/png">
+        </div>
+        <label for="category">Ürün kategorisi</label>
+        <select id="category">
+          <option value="bottle">Bottle</option>
+          <option value="metal_nut">Metal Nut</option>
+          <option value="hazelnut">Hazelnut</option>
+        </select>
+        <div id="inspection-mode-row">
+          <label for="inspection-mode">İnceleme modu</label>
+          <select id="inspection-mode">
+            <option value="stationary">Hareketsiz ürünler</option>
+            <option value="belt">Hareketli bant</option>
+          </select>
+        </div>
+        <div id="belt-direction-row" hidden>
+          <label for="belt-direction">Ürünlerin ekrandaki hareket yönü</label>
+          <select id="belt-direction">
+            <option value="right">Soldan sağa</option>
+            <option value="left">Sağdan sola</option>
+            <option value="down">Yukarıdan aşağı</option>
+            <option value="up">Aşağıdan yukarı</option>
+          </select>
+        </div>
+        <div id="capture-settings-row" hidden>
+          <label for="frame-policy">Kare seçimi</label>
+          <select id="frame-policy">
+            <option value="first">İlk uygun kare</option>
+            <option value="fixed">Sabit bekleme</option>
+            <option value="adaptive">Ayırma süresine göre</option>
+          </select>
+        </div>
+        <label for="original-mvtec">
+          <input id="original-mvtec" type="checkbox" disabled> Orijinal MVTec veri setini kullan
+        </label>
+        <label id="foreground-row" hidden><input id="foreground-score" type="checkbox"> Zemin etkisini azalt (PatchCore)</label>
+        <p id="original-mvtec-unavailable" hidden>Orijinal MVTec modeli bulunamadı.</p>
+        <button id="start" type="button">Önizlemeyi aç</button>
+        <button id="background" type="button" disabled>Boş kadrajı kaydet</button>
+        <button id="capture" type="button" class="primary" disabled>İncelemeye başla</button>
+        <details class="thresholds">
+          <summary>Eşik ayarları <span id="active-threshold"></span></summary>
+          <form id="threshold-form">
+            <p id="threshold-context"></p>
+            <fieldset id="threshold-fields" disabled>
+              <div class="threshold-inputs">
+                <div>
+                  <label for="threshold-tau">Karar eşiği (τ)</label>
+                  <input id="threshold-tau" name="tau" inputmode="decimal" required maxlength="64">
+                </div>
+                <div>
+                  <label for="threshold-delta">REVIEW payı (δ)</label>
+                  <input id="threshold-delta" name="delta" inputmode="decimal" required maxlength="64">
+                </div>
+              </div>
+              <p id="threshold-range"></p>
+              <div class="threshold-actions">
+                <button type="submit" class="primary">Kaydet</button>
+                <button id="threshold-reset" type="button">Kalibrasyona dön</button>
+              </div>
+            </fieldset>
+            <p id="threshold-status" role="status"></p>
+          </form>
+        </details>
+        <div id="result" aria-live="polite" hidden>
+          <h2>Son inceleme</h2>
+          <span id="result-decision" class="decision"></span>
+          <p id="product"></p>
+          <dl id="result-metrics"></dl>
+          <p id="result-error"></p>
+          <img id="result-image" alt="İncelenen ürünün kaydedilmiş karesi" hidden>
+          <a id="result-analysis" class="station-link" target="_blank" rel="noopener" hidden>Modelin incelediği görüntüyü aç</a>
+        </div>
+      </section>
+    </div>
+    <section class="history" id="belt-evidence" aria-labelledby="evidence-title" hidden>
+      <h2 id="evidence-title">İnceleme karar kaydı</h2>
+      <p id="evidence-summary"></p>
+      <div class="evidence-frames">
+        <figure id="evidence-first-panel"><img id="evidence-first" alt="İlk uygun ürün karesi"><figcaption id="evidence-first-caption"></figcaption></figure>
+        <figure id="evidence-selected-panel"><img id="evidence-selected" alt="Modelin incelemesi için seçilen ürün karesi"><figcaption id="evidence-selected-caption"></figcaption></figure>
+      </div>
+      <button type="button" id="play-evidence">Kareleri oynat</button>
+      <button type="button" id="compare-evidence">Aynı kaydı karşılaştır</button>
+      <p id="evidence-status" role="status"></p>
+      <div class="table-scroll">
+        <table id="evidence-table" hidden>
+          <thead><tr><th scope="col">Kare</th><th scope="col">Zemin etkisi</th><th scope="col">Skor</th><th scope="col">Karar</th><th scope="col">Kalan süre (ms)</th></tr></thead>
+          <tbody id="evidence-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="history" aria-labelledby="history-title">
+      <div class="history-heading">
+        <h2 id="history-title">İnceleme geçmişi</h2>
+        <div class="history-actions">
+          <a class="export" href="/api/results.csv" download>CSV indir</a>
+          <a class="export" href="/api/results.json" download>JSON indir</a>
+          <button type="button" id="refresh">Yenile</button>
+        </div>
+      </div>
+      <dl class="counts" aria-label="Toplam karar sayıları">
+        <div><dt>PASS</dt><dd id="count-pass">0</dd></div>
+        <div><dt>REJECT</dt><dd id="count-reject">0</dd></div>
+        <div><dt>REVIEW</dt><dd id="count-review">0</dd></div>
+      </dl>
+      <p id="history-status" role="status">Kayıtlar yükleniyor.</p>
+      <div class="table-scroll">
+        <table id="history-table" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Ürün</th>
+              <th scope="col">Zaman</th>
+              <th scope="col">Kategori</th>
+              <th scope="col">Kaynak</th>
+              <th scope="col">Skor</th>
+              <th scope="col">Karar</th>
+              <th scope="col">Karar süresi</th>
+              <th scope="col">Ayrıntı</th>
+            </tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

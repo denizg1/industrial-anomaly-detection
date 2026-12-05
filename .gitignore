@@ -1,0 +1,15 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+/data/
+/models/
+/results/
+/CODEX_FACTORY_VISION_PROJECT_UPDATED.md
+.env
+.env.*
+*.sqlite
+*.sqlite3

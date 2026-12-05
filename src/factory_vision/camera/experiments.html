@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deney karşılaştırması · Factory Vision</title>
+  <link rel="stylesheet" href="/station.css">
+  <link rel="stylesheet" href="/experiments.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/experiments.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="experiment-header">
+      <div>
+        <p>Factory Vision</p>
+        <h1>Deney karşılaştırması</h1>
+      </div>
+      <div class="station-navigation">
+        <a class="station-link" href="/" data-language-link>Kamera istasyonu</a>
+        <label class="language-control" for="ui-language"><span>Dil</span>
+          <select id="ui-language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select>
+        </label>
+      </div>
+    </header>
+
+    <form id="experiment-form" class="experiment-controls" aria-label="Deney ayarları">
+      <div>
+        <label for="experiment-source">Veri kaynağı</label>
+        <select id="experiment-source" disabled>
+          <option value="mvtec">MVTec AD · nihai test</option>
+          <option value="demo">Sentetik demo</option>
+        </select>
+      </div>
+      <div>
+        <label for="experiment-scenario">Zamanlama ve REVIEW kapasitesi</label>
+        <select id="experiment-scenario" disabled></select>
+      </div>
+      <button type="submit" id="run-comparison" class="primary" disabled>Karşılaştırmayı çalıştır</button>
+    </form>
+    <p id="experiment-status" class="subtle" role="status">Yerel deneyler yükleniyor…</p>
+
+    <div id="experiment-results" hidden>
+      <section class="experiment-section" aria-labelledby="conveyor-title">
+        <div class="experiment-heading">
+          <h2 id="conveyor-title">Sanal konveyör</h2>
+          <p id="experiment-provenance" class="subtle"></p>
+        </div>
+        <div class="experiment-controls route-controls">
+          <div>
+            <label for="experiment-strategy">Rota stratejisi</label>
+            <select id="experiment-strategy">
+              <option value="M1">M1 · Skor</option>
+              <option value="M2">M2 · Belirsizlik</option>
+              <option value="M3">M3 · Zaman</option>
+              <option value="M4" selected>M4 · Belirsizlik ve zaman</option>
+            </select>
+          </div>
+          <div>
+            <label for="experiment-product">Ürün</label>
+            <select id="experiment-product"></select>
+          </div>
+          <div class="product-nav">
+            <button type="button" id="previous-product">Önceki</button>
+            <button type="button" id="next-product">Sonraki</button>
+          </div>
+        </div>
+        <ol class="conveyor" aria-label="Seçilen ürünün konveyör rotası">
+          <li id="route-input">
+            <strong>Görüntü girişi</strong>
+            <span id="route-input-state">Ürün</span>
+          </li>
+          <li id="route-primary">
+            <strong>Birincil REJECT</strong>
+            <span id="route-primary-time"></span>
+            <span id="route-primary-state"></span>
+            <span class="point-output">↓ REJECT çıkışı</span>
+          </li>
+          <li id="route-review">
+            <strong>REVIEW</strong>
+            <span id="route-review-time"></span>
+            <span id="route-review-state"></span>
+            <span class="point-output">↓ REVIEW çıkışı</span>
+          </li>
+          <li id="route-fallback">
+            <strong>Fallback REJECT</strong>
+            <span id="route-fallback-time"></span>
+            <span id="route-fallback-state"></span>
+            <span class="point-output">↓ REJECT çıkışı</span>
+          </li>
+          <li id="route-pass">
+            <strong>PASS çıkışı</strong>
+            <span>Normal hat</span>
+          </li>
+        </ol>
+        <div class="route-details">
+          <dl class="product-details" id="experiment-product-details"></dl>
+          <section class="capacity" aria-labelledby="review-capacity-title">
+            <h3 id="review-capacity-title">REVIEW kapasitesi</h3>
+            <p id="review-capacity-label"></p>
+            <meter id="review-capacity-meter" min="0" max="1" value="0" aria-labelledby="review-capacity-title"></meter>
+            <p id="fallback-indicator" class="subtle"></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="experiment-section" aria-labelledby="comparison-title">
+        <div class="experiment-heading">
+          <h2 id="comparison-title">Dört stratejinin sonuçları</h2>
+          <div class="station-navigation" id="experiment-downloads">
+            <a class="station-link" id="experiment-csv" download>Özet CSV</a>
+            <a class="station-link" id="experiment-json" download>Tam deney JSON</a>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th scope="col">Strateji</th>
+                <th scope="col">Kaçan kusur</th>
+                <th scope="col">Yanlış ret</th>
+                <th scope="col">Geç komut</th>
+                <th scope="col">Başarılı REVIEW</th>
+                <th scope="col">Fallback REJECT</th>
+              </tr>
+            </thead>
+            <tbody id="experiment-summary"></tbody>
+          </table>
+        </div>
+        <div class="metric-charts" id="experiment-charts" aria-label="Karşılaştırmalı metrik grafikleri"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

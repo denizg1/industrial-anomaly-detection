@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factory-vision"
+version = "0.1.0"
+description = "Offline simulation of industrial visual inspection and sorting decisions"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+data = ["Pillow>=11.3"]
+camera = ["Pillow>=11.3"]
+analysis = ["Pillow>=11.3", "numpy>=1.26"]
+patchcore = ["Pillow>=11.3", "numpy>=1.26", "torch==2.8.0", "torchvision==0.23.0"]
+
+[project.scripts]
+factory-vision = "factory_vision.cli:main"
+factory-vision-data = "factory_vision.data.cli:main"
+factory-vision-camera = "factory_vision.camera.server:main"
+factory-vision-train = "factory_vision.vision.train:main"
+factory-vision-train-patchcore = "factory_vision.vision.patchcore:main"
+factory-vision-experiment = "factory_vision.experiment:main"
+factory-vision-metal-nut = "factory_vision.vision.upgrade_metal_nut:main"
+factory-vision-fit-archives = "factory_vision.vision.fit_archives:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"factory_vision.camera" = ["*.html", "*.js", "*.css"]
