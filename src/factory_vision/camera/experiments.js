@@ -8,6 +8,7 @@ const source = byId("experiment-source");
 const scenario = byId("experiment-scenario");
 const strategy = byId("experiment-strategy");
 const product = byId("experiment-product");
+const comparisonCategory = byId("comparison-category");
 const runButton = byId("run-comparison");
 const results = byId("experiment-results");
 const status = byId("experiment-status");
@@ -162,12 +163,18 @@ function showRoute() {
   });
   previous.disabled = index === 0;
   next.disabled = index === report.products.length - 1;
+  highlightStrategy();
+}
+
+function highlightStrategy() {
   for (const row of results.querySelectorAll("[data-policy]")) {
     row.dataset.selected = String(row.dataset.policy === strategy.value);
   }
 }
 
-function showComparison(rows) {
+function showComparison() {
+  const rows = report.summary.filter(row => row.category === comparisonCategory.value);
+  byId("comparison-count").textContent = t("{count} ürün", {count: value(rows[0].products)});
   byId("experiment-summary").replaceChildren(...rows.map(row => {
     const tr = create("tr");
     tr.dataset.policy = row.policy;
@@ -198,13 +205,14 @@ function showComparison(rows) {
     }
     return chart;
   }));
+  highlightStrategy();
 }
 
-function renderReport(rows) {
+function renderReport() {
   byId("experiment-provenance").textContent = report.source === "demo"
     ? t("Sentetik demo · Örnek skorlar")
     : t("MVTec AD · Nihai test · {model}", {model: report.metadata.model_id});
-  showComparison(rows);
+  showComparison();
   showRoute();
 }
 
@@ -222,17 +230,19 @@ async function compare(event) {
       body: JSON.stringify({source: source.value, scenario: scenario.value}),
     });
     report = reply.report;
-    const rows = report.summary.filter(row => row.category === "all");
+    const categories = new Set(report.summary.map(row => row.category));
+    for (const option of comparisonCategory.options) option.disabled = !categories.has(option.value);
+    if (!categories.has(comparisonCategory.value)) comparisonCategory.value = "all";
     product.replaceChildren(...report.products.map((row, index) =>
       new Option(`${row.product_id.slice(0, 16)} · ${categoryNames[row.category]}`, index),
     ));
-    renderReport(rows);
+    renderReport();
     const filename = `factory-vision-${report.source}-${report.scenario}`;
     download(csvLink, "\uFEFF" + reply.summary_csv, "text/csv;charset=utf-8", `${filename}-summary.csv`);
     download(jsonLink, JSON.stringify(report, null, 2) + "\n", "application/json", `${filename}.json`);
     results.hidden = false;
     localizeText(status, () => t("{products} ürün · {strategies} strateji · {capacity} REVIEW bütçesi", {
-      products: value(report.products.length), strategies: value(rows.length),
+      products: value(report.products.length), strategies: value(Object.keys(report.routing).length),
       capacity: percentage(report.config.review_capacity_ratio * 100),
     }));
   } catch (error) {
@@ -252,6 +262,7 @@ scenario.addEventListener("change", () => {
 });
 strategy.addEventListener("change", showRoute);
 product.addEventListener("change", showRoute);
+comparisonCategory.addEventListener("change", showComparison);
 previous.addEventListener("click", () => { product.selectedIndex--; showRoute(); });
 next.addEventListener("click", () => { product.selectedIndex++; showRoute(); });
 document.addEventListener("stationlanguagechange", () => {
@@ -259,7 +270,7 @@ document.addEventListener("stationlanguagechange", () => {
   scoreFormat = new Intl.NumberFormat(locale(), {maximumSignificantDigits: 7});
   percentFormat = new Intl.NumberFormat(locale(), {style: "percent", maximumFractionDigits: 2});
   if (catalog) renderScenarios(scenario.value);
-  if (report) renderReport(report.summary.filter(row => row.category === "all"));
+  if (report) renderReport();
 });
 window.addEventListener("pagehide", event => { if (!event.persisted) clearDownloads(); });
 

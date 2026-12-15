@@ -7,7 +7,7 @@ from time import perf_counter_ns
 from typing import Optional
 
 from .decisions import deadline_aware, fixed_threshold
-from .domain import Category, CategoryThreshold, InputError, Product, TimingParameters
+from .domain import Category, CategoryThreshold, InputError, Product, TimingParameters, UnscorableImage
 
 
 def score_image(category, image, model, error_detail=None, *, foreground=None, regions=None):
@@ -27,6 +27,8 @@ def score_image(category, image, model, error_detail=None, *, foreground=None, r
             raise ValueError("The image score is not finite.")
         if regions is not None:
             regions.extend(centers)
+    except UnscorableImage as failure:
+        return None, InputError.INVALID_IMAGE, str(failure), None
     except Exception as failure:
         return None, InputError.INFERENCE_FAILURE, str(failure), (perf_counter_ns() - started) / 1_000_000
     return score, None, error_detail, (perf_counter_ns() - started) / 1_000_000
@@ -45,6 +47,7 @@ def inspect(
     *,
     threshold_override: Optional[CategoryThreshold] = None,
     foreground=None,
+    simulated_processing_ns: Optional[int] = None,
 ) -> dict:
     thresholds = model.thresholds if model is not None else {}
     if threshold_override is not None:
@@ -55,8 +58,8 @@ def inspect(
     )
 
     product = Product(product_id, category, Decimal(0), score=score, error=error)
-    measured = Decimal(perf_counter_ns() - started_ns) / 1_000_000_000
-    timing = replace(conveyor, processing_time_s=measured)
+    processing_ns = perf_counter_ns() - started_ns if simulated_processing_ns is None else simulated_processing_ns
+    timing = replace(conveyor, processing_time_s=Decimal(processing_ns) / 1_000_000_000)
     baseline = fixed_threshold(product, timing, thresholds)
     result = deadline_aware(product, timing, thresholds)
     decision_ms = (perf_counter_ns() - started_ns) / 1_000_000

@@ -9,7 +9,7 @@
   <script src="/station.js" defer></script>
 </head>
 <body>
-  <main>
+  <main class="camera-page">
     <header>
       <div>
         <p>Factory Vision</p>
@@ -23,11 +23,13 @@
         <p id="model-status" class="model-status" role="status">Model yükleniyor</p>
       </div>
     </header>
+    <div class="station-scroll" role="region" aria-label="Kamera ve inceleme alanı" tabindex="0">
     <div class="station">
       <section aria-label="Kamera görüntüsü">
         <div class="viewport">
           <p id="empty">Önizlemeyi açarak görüntüyü kontrol et.</p>
           <video id="video" autoplay playsinline muted hidden></video>
+          <video id="file-video" playsinline muted preload="auto" hidden></video>
           <img id="preview" alt="Kamera önizlemesi" hidden>
         </div>
         <p id="status" role="status">Kamera seçenekleri yükleniyor.</p>
@@ -39,15 +41,15 @@
           <option value="iphone">iPhone / Mac kamerası</option>
           <option value="android" disabled>Android · yerel Wi-Fi</option>
           <option value="industrial" disabled>2D area-scan · endüstriyel PC</option>
-          <option value="file">Görüntü dosyası</option>
+          <option value="file">Fotoğraf / video dosyası</option>
         </select>
         <div id="device-row" hidden>
           <label for="device">Mac’te görünen kamera</label>
           <select id="device"></select>
         </div>
         <div id="file-row" hidden>
-          <label for="image-file">JPEG veya PNG görüntüsü</label>
-          <input id="image-file" type="file" accept="image/jpeg,image/png">
+          <label for="image-file">Fotoğraf veya video dosyası</label>
+          <input id="image-file" type="file" accept="image/jpeg,image/png,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
         </div>
         <label for="category">Ürün kategorisi</label>
         <select id="category">
@@ -78,10 +80,12 @@
             <option value="fixed">Sabit bekleme</option>
             <option value="adaptive">Ayırma süresine göre</option>
           </select>
+          <label id="glare-row" hidden><input id="glare-selection" type="checkbox" checked> Parlamayı azaltan kare seçimi</label>
         </div>
         <label for="original-mvtec">
           <input id="original-mvtec" type="checkbox" disabled> Orijinal MVTec veri setini kullan
         </label>
+        <label id="bottle-alignment-row" hidden><input id="bottle-alignment" type="checkbox" checked> Şişe çapını hizala</label>
         <label id="foreground-row" hidden><input id="foreground-score" type="checkbox"> Zemin etkisini azalt (PatchCore)</label>
         <p id="original-mvtec-unavailable" hidden>Orijinal MVTec modeli bulunamadı.</p>
         <button id="start" type="button">Önizlemeyi aç</button>
@@ -111,16 +115,17 @@
             <p id="threshold-status" role="status"></p>
           </form>
         </details>
-        <div id="result" aria-live="polite" hidden>
-          <h2>Son inceleme</h2>
-          <span id="result-decision" class="decision"></span>
-          <p id="product"></p>
-          <dl id="result-metrics"></dl>
-          <p id="result-error"></p>
-          <img id="result-image" alt="İncelenen ürünün kaydedilmiş karesi" hidden>
-          <a id="result-analysis" class="station-link" target="_blank" rel="noopener" hidden>Modelin incelediği görüntüyü aç</a>
-        </div>
       </section>
+      <section id="result" class="controls" aria-labelledby="result-title" aria-live="polite" hidden>
+        <h2 id="result-title">Son inceleme</h2>
+        <span id="result-decision" class="decision"></span>
+        <p id="product"></p>
+        <dl id="result-metrics"></dl>
+        <p id="result-error"></p>
+        <img id="result-image" alt="İncelenen ürünün kaydedilmiş karesi" hidden>
+        <a id="result-analysis" class="station-link" target="_blank" rel="noopener" hidden>Modelin incelediği görüntüyü aç</a>
+      </section>
+    </div>
     </div>
     <section class="history" id="belt-evidence" aria-labelledby="evidence-title" hidden>
       <h2 id="evidence-title">İnceleme karar kaydı</h2>

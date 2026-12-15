@@ -5,6 +5,7 @@ const {t, locale, message: localizeText, decimal} = stationLanguage;
 const source = document.getElementById("source");
 const device = document.getElementById("device");
 const video = document.getElementById("video");
+const fileVideo = document.getElementById("file-video");
 const preview = document.getElementById("preview");
 const empty = document.getElementById("empty");
 const start = document.getElementById("start");
@@ -13,12 +14,14 @@ const capture = document.getElementById("capture");
 const status = document.getElementById("status");
 const category = document.getElementById("category");
 const originalMvtec = document.getElementById("original-mvtec");
+const bottleAlignment = document.getElementById("bottle-alignment");
 const inspectionMode = document.getElementById("inspection-mode");
 const beltDirection = document.getElementById("belt-direction");
 const beltProducts = document.getElementById("belt-products");
 const framePolicy = document.getElementById("frame-policy");
+const glareSelection = document.getElementById("glare-selection");
 const foregroundScore = document.getElementById("foreground-score");
-const stationOptions = [source, category, inspectionMode, beltDirection, framePolicy, foregroundScore, originalMvtec];
+const stationOptions = [source, category, inspectionMode, beltDirection, framePolicy, foregroundScore, originalMvtec, glareSelection, bottleAlignment];
 const stationOptionsKey = "factory-vision-camera-options";
 const evidencePanel = document.getElementById("belt-evidence");
 const evidenceStatus = document.getElementById("evidence-status");
@@ -30,7 +33,10 @@ const selectionReasons = {
 };
 const frameIssues = {
   frame_quality_insufficient: "Kare yeterince net olmadığı için puanlanmadı.",
+  frame_glare_excessive: "Metal yüzeyde yoğun parlama olduğu için kare puanlanmadı.",
   frame_not_isolated: "Ürün tam ve ayrı görünmediği için puanlanmadı.",
+  frame_no_product: "Fotoğrafta maske oluşturulabilecek bir ürün bulunamadı.",
+  bottle_rim_not_visible: "Şişe ağzı bütünüyle ve yeterince net görünmediği için kare puanlanmadı.",
 };
 const imageFile = document.getElementById("image-file");
 const historyStatus = document.getElementById("history-status");
@@ -42,7 +48,7 @@ const thresholdReset = document.getElementById("threshold-reset");
 const thresholdStatus = document.getElementById("threshold-status");
 const labels = {
   bottle: "Bottle", metal_nut: "Metal Nut", hazelnut: "Hazelnut",
-  mac_camera: "iPhone / Mac", android: "Android", industrial: "Area-scan", file: "Dosya",
+  mac_camera: "iPhone / Mac", android: "Android", industrial: "Area-scan", file: "Dosya", video: "Video dosyası",
   below_threshold: "Eşiğin altında", at_or_above_threshold: "Eşikte veya üzerinde",
   uncertain: "Belirsizlik aralığında", deadline_missed: "Süre aşıldı", input_error: "Girdi veya model hatası",
 };
@@ -54,6 +60,7 @@ let stream;
 let previewUrl;
 let previewRequest;
 let previewTimer;
+let fileVideoUrl;
 let generation = 0;
 let saving = false;
 let liveRun;
@@ -70,12 +77,24 @@ let inspectionHistory;
 let selectedInspection;
 let trackedProducts = [];
 
+function canChooseBottleAlignment() {
+  return category.value === "bottle" && !originalMvtec.checked && Boolean(config?.unaligned_camera);
+}
+
 function modelProfile() {
-  return originalMvtec.checked ? "original_mvtec" : "configured";
+  if (originalMvtec.checked) return "original_mvtec";
+  return canChooseBottleAlignment() && !bottleAlignment.checked ? "configured_unaligned" : "configured";
 }
 
 function activeModel() {
-  return originalMvtec.checked ? config?.original_mvtec : config;
+  const profile = modelProfile();
+  if (profile === "original_mvtec") return config?.original_mvtec;
+  return profile === "configured_unaligned" ? config.unaligned_camera : config;
+}
+
+function usesOptionalForeground() {
+  const model = activeModel();
+  return model?.foreground_scoring && !(category.value === "bottle" && model.aligned_bottle);
 }
 
 function saveStationOptions() {
@@ -89,7 +108,9 @@ function restoreStationOptions() {
     const values = JSON.parse(sessionStorage.getItem(stationOptionsKey) || "{}");
     for (const control of stationOptions) {
       const value = values[control.id];
-      if (control.type === "checkbox") control.checked = value === true;
+      if (control.type === "checkbox") {
+        if (typeof value === "boolean") control.checked = value;
+      }
       else if (Array.from(control.options).some(option => !option.disabled && option.value === value)) control.value = value;
     }
   } catch { /* Ignore invalid or unavailable storage. */ }
@@ -111,6 +132,11 @@ function hardwareTrigger() {
   return source.value === "industrial" && config?.industrial_trigger === "hardware";
 }
 
+function isVideoFile() {
+  const file = imageFile.files[0];
+  return Boolean(file && (file.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(file.name)));
+}
+
 function stopPreview() {
   backgroundReference = null;
   generation++;
@@ -120,6 +146,13 @@ function stopPreview() {
   stream = null;
   video.srcObject = null;
   video.hidden = true;
+  if (fileVideoUrl) {
+    fileVideo.removeAttribute("src");
+    fileVideo.load();
+    URL.revokeObjectURL(fileVideoUrl);
+    fileVideoUrl = null;
+  }
+  fileVideo.hidden = true;
   clearFrame();
   empty.hidden = false;
 }
@@ -143,36 +176,46 @@ function showFrame(url, alt) {
 function updateControls() {
   const hardware = hardwareTrigger();
   const fromFile = source.value === "file";
+  const fromVideo = fromFile && isVideoFile();
+  const canTrack = !hardware && (!fromFile || fromVideo);
   const busy = saving || livePending || Boolean(liveRun) || learningBackground;
-  document.getElementById("inspection-mode-row").hidden = fromFile || hardware;
-  document.getElementById("belt-direction-row").hidden = fromFile || hardware || inspectionMode.value !== "belt";
-  document.getElementById("capture-settings-row").hidden = fromFile || hardware;
+  document.getElementById("inspection-mode-row").hidden = !canTrack;
+  document.getElementById("belt-direction-row").hidden = !canTrack || inspectionMode.value !== "belt";
+  document.getElementById("capture-settings-row").hidden = !canTrack;
   inspectionMode.disabled = beltDirection.disabled = busy;
   framePolicy.disabled = busy;
+  glareSelection.disabled = busy;
+  document.getElementById("glare-row").hidden = !canTrack || category.value !== "metal_nut" || framePolicy.value === "first";
   originalMvtec.disabled = busy || updatingThreshold || !config?.original_mvtec;
-  foregroundScore.disabled = busy || !activeModel()?.foreground_scoring;
-  document.getElementById("foreground-row").hidden = fromFile || hardware || !activeModel()?.foreground_scoring;
+  document.getElementById("bottle-alignment-row").hidden = !canChooseBottleAlignment();
+  bottleAlignment.disabled = busy || updatingThreshold || !canChooseBottleAlignment();
+  foregroundScore.disabled = busy || !usesOptionalForeground();
+  document.getElementById("foreground-row").hidden = hardware || !usesOptionalForeground();
   start.hidden = fromFile || hardware;
   start.disabled = !config || busy;
   background.hidden = fromFile || hardware;
   background.disabled = !config || busy || (source.value === "iphone" && !video.videoWidth);
   background.textContent = backgroundReference ? t("Boş kadrajı yeniden kaydet") : t("Boş kadrajı kaydet");
-  capture.disabled = !liveRun && (!config || busy || updatingThreshold || (fromFile && !imageFile.files.length));
+  const videoUnavailable = fromVideo && (!config?.video_upload || fileVideo.readyState < 2
+    || !Number.isFinite(fileVideo.duration) || Boolean(fileVideo.error));
+  capture.disabled = !liveRun && (!config || busy || updatingThreshold || videoUnavailable
+    || (fromFile && !imageFile.files.length));
   source.disabled = busy;
   device.disabled = busy;
-  category.disabled = busy;
-  imageFile.disabled = saving;
+  category.disabled = busy || updatingThreshold;
+  imageFile.disabled = busy;
   capture.classList.toggle("stop", Boolean(liveRun));
-  capture.textContent = liveRun ? t("Durdur") : fromFile ? t("Ürünü incele") : t("İncelemeye başla");
+  capture.textContent = liveRun ? t("Durdur") : fromVideo ? t("Videoyu incele")
+    : fromFile ? t("Ürünü incele") : t("İncelemeye başla");
 }
 
 function changeSource() {
   stopPreview();
   document.getElementById("device-row").hidden = source.value !== "iphone" || !device.options.length;
   document.getElementById("file-row").hidden = source.value !== "file";
-  empty.textContent = hardwareTrigger()
+  localizeText(empty, () => hardwareTrigger()
     ? t("İncelemeye başla, ardından ürünü sensörden geçir.")
-    : t("Önizlemeyi açarak görüntüyü kontrol et.");
+    : t("Önizlemeyi açarak görüntüyü kontrol et."));
   localizeText(status, () => hardwareTrigger()
     ? t("Kamera tetik girişinden bir kare bekleyecek.")
     : t("Kamera kaynağı seçildi."));
@@ -182,9 +225,16 @@ function changeSource() {
 
 function showFile() {
   stopPreview();
-  empty.textContent = t("İncelemek için bir JPEG veya PNG seç.");
+  localizeText(empty, () => t("İncelemek için bir fotoğraf veya video seç."));
   const file = imageFile.files[0];
-  if (file) {
+  if (isVideoFile()) {
+    fileVideoUrl = URL.createObjectURL(file);
+    fileVideo.src = fileVideoUrl;
+    fileVideo.hidden = false;
+    empty.hidden = true;
+    localizeText(status, () => config?.video_upload ? file.name
+      : t("Bu terminal eski sunucuyu çalıştırıyor. Sunucuyu durdurup güncel projeden yeniden başlat."));
+  } else if (file) {
     previewUrl = URL.createObjectURL(file);
     preview.src = previewUrl;
     preview.alt = t("İncelenecek görüntü dosyası");
@@ -338,11 +388,12 @@ async function openPreview() {
   }
 }
 
-function macFrame() {
+function encodeFrame(media = video, maxSide = Infinity) {
   const canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext("2d").drawImage(video, 0, 0);
+  const scale = Math.min(1, maxSide / Math.max(media.videoWidth, media.videoHeight));
+  canvas.width = Math.round(media.videoWidth * scale);
+  canvas.height = Math.round(media.videoHeight * scale);
+  canvas.getContext("2d").drawImage(media, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => canvas.toBlob(
     blob => blob ? resolve(blob) : reject(new Error("Kamera karesi alınamadı.")),
     "image/jpeg",
@@ -357,7 +408,7 @@ async function learnBackground() {
   const ticket = generation;
   try {
     const request = {method: "POST"};
-    if (source.value === "iphone") request.body = await macFrame();
+    if (source.value === "iphone") request.body = await encodeFrame();
     const query = new URLSearchParams({category: category.value, live: "reference"});
     const reply = await expectOk(await fetch(`/api/capture/${source.value}?${query}`, request));
     const {reference} = await reply.json();
@@ -377,8 +428,10 @@ async function saveFrame() {
   updateControls();
   localizeText(status, () => t("Ürün inceleniyor…"));
   try {
+    const query = new URLSearchParams({category: category.value, model_profile: modelProfile(),
+      foreground: usesOptionalForeground() && foregroundScore.checked ? "1" : "0"});
     const response = await expectOk(await fetch(
-      `/api/capture/file?category=${encodeURIComponent(category.value)}&model_profile=${modelProfile()}`,
+      `/api/capture/file?${query}`,
       {method: "POST", body: imageFile.files[0]},
     ));
     const frame = await response.json();
@@ -415,17 +468,19 @@ function scheduleLivePoll(run, delay, preferNewFrame) {
   run.timer = setTimeout(poll, delay);
 }
 
-function stopLive() {
+function stopLive(message) {
   if (!liveRun) return;
   const run = liveRun;
   cancelLivePoll(run);
+  run.seekController?.abort();
   liveRun = null;
   trackedProducts = [];
   beltProducts.replaceChildren();
   beltProducts.hidden = true;
-  clearFrame();
-  empty.hidden = Boolean(stream);
-  localizeText(status, () => t("Canlı inceleme durduruldu."));
+  if (run.source !== "video") clearFrame();
+  empty.hidden = Boolean(stream || fileVideoUrl);
+  localizeText(status, () => t(message || (run.source === "video" ? "Video incelemesi durduruldu."
+    : "Canlı inceleme durduruldu.")));
   if (run.tracked && !livePending) finishBelt(run);
   updateControls();
 }
@@ -436,13 +491,32 @@ async function finishBelt(run) {
   try {
     const reply = await expectOk(await fetch(`/api/belt/${run.id}/finish`, {method: "POST"}));
     const {new_ids: ids} = await reply.json();
-    await refreshResults(ids.at(-1));
+    await refreshResults(ids.at(-1) || run.focusId);
   } catch (error) {
     localizeText(status, () => t("Bant kaydı kapatılamadı. {error}", {error: t(error.message)}));
   } finally {
     livePending = false;
     updateControls();
   }
+}
+
+function seekVideo(time, signal) {
+  if (!fileVideo.seeking && Math.abs(fileVideo.currentTime - time) < .001) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      clearTimeout(timeout);
+      fileVideo.removeEventListener("seeked", done);
+      fileVideo.removeEventListener("error", error);
+      signal.removeEventListener("abort", done);
+    };
+    const done = () => { cleanup(); resolve(); };
+    const error = () => { cleanup(); reject(new Error("Video karesi okunamadı.")); };
+    const timeout = setTimeout(error, 5000);
+    fileVideo.addEventListener("seeked", done, {once: true});
+    fileVideo.addEventListener("error", error, {once: true});
+    signal.addEventListener("abort", done, {once: true});
+    fileVideo.currentTime = time;
+  });
 }
 
 async function inspectLive(run) {
@@ -461,7 +535,18 @@ async function inspectLive(run) {
         return;
       }
       run.lastFrameTime = video.currentTime;
-      request.body = await macFrame();
+      request.body = await encodeFrame();
+    } else if (run.source === "video") {
+      // Advance through the file in media time so processing delays do not skip later products.
+      const time = run.frame / 30;
+      if (time >= fileVideo.duration) {
+        stopLive("Video incelemesi tamamlandı.");
+        return;
+      }
+      await seekVideo(time, run.seekController.signal);
+      if (liveRun !== run) return;
+      request.body = await encodeFrame(fileVideo, 1280);
+      delay = 0;
     }
     if (liveRun !== run) return;
     const query = new URLSearchParams({category: run.category, live: run.present ? "ongoing" : "new",
@@ -473,6 +558,8 @@ async function inspectLive(run) {
       query.set("frame", run.frame);
       query.set("policy", run.policy);
       query.set("foreground", run.foreground ? "1" : "0");
+      query.set("glare", run.glare ? "1" : "0");
+      if (run.source === "video") query.set("video_time_us", Math.round(run.frame * 1_000_000 / 30));
     }
     if (backgroundReference) query.set("reference", backgroundReference);
     const reply = await fetch(`/api/capture/${run.source}?${query}`, request);
@@ -497,18 +584,22 @@ async function inspectLive(run) {
     const {preview: jpeg, result, analysis_box: analysisBox, frame_status: frameStatus} = payload;
     const bytes = Uint8Array.from(atob(jpeg), character => character.charCodeAt(0));
     showFrame(URL.createObjectURL(new Blob([bytes], {type: "image/jpeg"})),
-      result || payload.products?.length ? t("Canlı karede algılanan ürünler işaretlendi") : t("Canlı kamera karesi"));
+      run.source === "video" ? t("İncelenen video karesi")
+        : result || payload.products?.length ? t("Canlı karede algılanan ürünler işaretlendi") : t("Canlı kamera karesi"));
     if (run.tracked) {
       run.frame++;
       trackedProducts = payload.products;
       renderTrackedProducts();
-      localizeText(status, () => trackedProducts.length ?
+      localizeText(status, () => run.source === "video" ? t("Video · {time} / {duration} sn · {count} ürün takip ediliyor.", {
+        time: number((run.frame - 1) / 30), duration: number(fileVideo.duration), count: number(trackedProducts.length),
+      }) : trackedProducts.length ?
         t("{count} ürün takip ediliyor.", {count: number(trackedProducts.length)}) :
-        t(run.direction === "stationary" ? "Kadraja birbirinden ayrı ürünler yerleştir." : "Bantta ayrı ürünler bekleniyor."));
+        t(run.category === "bottle" ? "Şişe ağzının tamamını ve çevresindeki zemini kadraja al."
+          : run.direction === "stationary" ? "Kadraja birbirinden ayrı ürünler yerleştir." : "Bantta ayrı ürünler bekleniyor."));
       preferNewFrame = run.source === "iphone" && run.policy === "fixed"
         && trackedProducts.some(row => !row.decision);
       if (payload.new_ids.length) run.focusId = payload.new_ids.at(-1);
-      if (!preferNewFrame && run.focusId) {
+      if (!preferNewFrame && run.focusId && run.source !== "video") {
         const focusId = run.focusId;
         run.focusId = null;
         await refreshResults(focusId);
@@ -523,6 +614,11 @@ async function inspectLive(run) {
     if (result?.image_path) await refreshResults(result.product_id);
   } catch (error) {
     if (liveRun === run) {
+      if (run.source === "video") {
+        stopLive();
+        localizeText(status, () => t(error.message));
+        return;
+      }
       clearFrame();
       empty.hidden = Boolean(stream);
       localizeText(status, () => t("Kare alınamadı. {error} Yeniden deneniyor…", {error: t(error.message)}));
@@ -555,7 +651,8 @@ function toggleInspection() {
     stopLive();
     return;
   }
-  if (source.value === "file") {
+  const fromVideo = source.value === "file" && isVideoFile();
+  if (source.value === "file" && !fromVideo) {
     saveFrame();
     return;
   }
@@ -563,20 +660,24 @@ function toggleInspection() {
     localizeText(status, () => t("Bu terminal eski sunucuyu çalıştırıyor. Sunucuyu durdurup güncel projeden yeniden başlat."));
     return;
   }
-  if (source.value !== "iphone") {
+  if (fromVideo) clearFrame();
+  else if (source.value !== "iphone") {
     const reference = backgroundReference;
     stopPreview();
     backgroundReference = reference;
   }
-  liveRun = {source: source.value, category: category.value, hardware: hardwareTrigger(), present: false,
+  liveRun = {source: fromVideo ? "video" : source.value, category: category.value, hardware: hardwareTrigger(), present: false,
     modelProfile: modelProfile()};
+  if (fromVideo) liveRun.seekController = new AbortController();
   if (!liveRun.hardware) {
     Object.assign(liveRun, {tracked: true, id: crypto.randomUUID().replaceAll("-", ""),
       direction: inspectionMode.value === "stationary" ? "stationary" : beltDirection.value,
-      policy: framePolicy.value, foreground: foregroundScore.checked && activeModel().foreground_scoring, frame: 0});
+      policy: framePolicy.value, glare: glareSelection.checked,
+      foreground: usesOptionalForeground() && foregroundScore.checked, frame: 0});
   }
   const hardware = liveRun.hardware;
-  localizeText(status, () => hardware ? t("Sensör tetik sinyali bekleniyor…") : t("Canlı inceleme başlatılıyor…"));
+  localizeText(status, () => hardware ? t("Sensör tetik sinyali bekleniyor…")
+    : t(fromVideo ? "Video incelemesi başlatılıyor…" : "Canlı inceleme başlatılıyor…"));
   inspectLive(liveRun);
   updateControls();
 }
@@ -633,20 +734,27 @@ function renderBeltEvidence() {
   const data = evidenceData;
   const firstLabel = data.frame_issue ? t("İlk yakalanan kare") : t("İlk uygun kare");
   for (const [stage, label] of [["first", firstLabel], ["selected", t("Seçilen kare")]]) {
-    document.getElementById(`evidence-${stage}-caption`).textContent =
-      t("{label} · Çekim +{offset} ms · Kalite {quality}", {
-        label, offset: number(data[stage].offset_ms), quality: number(data[stage].quality),
-      });
+    const frame = data[stage];
+    const caption = t("{label} · Çekim +{offset} ms · Kalite {quality}", {
+      label, offset: number(frame.offset_ms), quality: number(frame.quality),
+    });
+    document.getElementById(`evidence-${stage}-caption`).textContent = frame.glare_fraction == null ? caption
+      : `${caption} · ${t("Parlak alan {ratio}", {
+        ratio: new Intl.NumberFormat(locale(), {style: "percent", maximumFractionDigits: 1}).format(frame.glare_fraction),
+      })}`;
   }
   const summary = [
     t("{id} · {reason} · {count} aday", {
       id: evidenceId.slice(0, 10), reason: t(selectionReasons[data.selection_reason]), count: number(data.candidate_count),
     }),
-    t("Zemin filtresi {state} · {decision} · Skor {score}", {
+    t(data.foreground_mask_profile === "aligned_bottle" ? "Hizalanmış şişe · {decision} · Skor {score}"
+      : "Zemin filtresi {state} · {decision} · Skor {score}", {
       state: data.foreground ? t("açık") : t("kapalı"), decision: data.decision, score: number(data.score),
     }),
-    t("Kare seçildiğinde sanal ayırmaya {time} ms", {time: number(data.remaining_at_selection_ms)}),
-    t("Model işlemine başlama +{time} ms", {time: number(data.selection_ms)}),
+    t(data.decision_budget_start === "processing_turn" ? "İşlem sırası geldiğinde ürün bütçesi {time} ms"
+      : "Kare seçildiğinde sanal ayırmaya {time} ms", {time: number(data.remaining_at_selection_ms)}),
+    t(data.timing_clock === "video" ? "Video zamanında kare seçimi +{time} ms" : "Model işlemine başlama +{time} ms",
+      {time: number(data.selection_ms)}),
     t("İşlem ve güvenlik payından sonra {time} ms", {time: number(data.remaining_after_reserve_ms)}),
   ];
   if (data.frame_budget_ms != null) {
@@ -695,7 +803,8 @@ function renderEvidenceComparison() {
   document.getElementById("evidence-rows").replaceChildren(...evidenceComparison.map(item => {
     const row = document.createElement("tr");
     for (const value of [item.frame === "first" ? t("İlk uygun") : t("Seçilen"),
-      item.foreground ? t("Azaltıldı") : t("Kırpımın tamamı"), number(item.score), item.decision, number(item.remaining_ms)]) {
+      t(item.aligned_bottle ? "Hizalanmış şişe" : item.foreground ? "Azaltıldı" : "Kırpımın tamamı"),
+      number(item.score), item.decision, number(item.remaining_ms)]) {
       row.insertCell().textContent = value;
     }
     return row;
@@ -722,7 +831,7 @@ function renderInspection(row) {
     [t("Karar nedeni"), t(labels[row.reason] || row.reason || "")],
     [t("Kare alımı"), `${number(row.acquisition_ms)} ms`],
     [t("Model süresi"), row.inference_ms === null ? "—" : `${number(row.inference_ms)} ms`],
-    [t("Görüntüden karara"), `${number(row.decision_ms)} ms`],
+    [t(row.source === "video" ? "Ölçülen karar süresi" : "Görüntüden karara"), `${number(row.decision_ms)} ms`],
     [t("Simüle süre bütçesi"), `${number(row.required_ms)} / ${number(row.remaining_ms)} ms`],
   ];
   document.getElementById("result-metrics").replaceChildren(...metrics.map(([label, value]) => {
@@ -804,10 +913,19 @@ function renderHistory() {
 
 source.addEventListener("change", changeSource);
 device.addEventListener("change", openPreview);
-imageFile.addEventListener("change", showFile);
+imageFile.addEventListener("change", () => {
+  if (isVideoFile()) inspectionMode.value = "belt";
+  showFile();
+});
+fileVideo.addEventListener("loadeddata", updateControls);
+fileVideo.addEventListener("error", () => {
+  if (fileVideoUrl && !liveRun) localizeText(status, () => t("Video okunamadı. Tarayıcının desteklediği bir video seç."));
+  updateControls();
+});
 start.addEventListener("click", openPreview);
 background.addEventListener("click", learnBackground);
 inspectionMode.addEventListener("change", updateControls);
+framePolicy.addEventListener("change", updateControls);
 document.getElementById("play-evidence").addEventListener("click", playBeltEvidence);
 evidenceCompare.addEventListener("click", compareBeltEvidence);
 capture.addEventListener("click", toggleInspection);
@@ -818,17 +936,21 @@ window.addEventListener("pagehide", () => {
 });
 document.getElementById("refresh").addEventListener("click", () => refreshResults());
 category.addEventListener("change", () => {
+  updateControls();
   localizeText(thresholdStatus, () => "");
-  showThresholds();
+  if (thresholdSettings?.model_id !== activeModel()?.model_id) refreshProfile();
+  else showThresholds();
 });
-originalMvtec.addEventListener("change", () => {
+function refreshProfile() {
   renderModelStatus();
   evidenceComparison = null;
   evidenceTable.hidden = true;
   updateEvidenceModel();
   localizeText(thresholdStatus, () => "");
   loadThresholds();
-});
+}
+originalMvtec.addEventListener("change", refreshProfile);
+bottleAlignment.addEventListener("change", refreshProfile);
 thresholdForm.addEventListener("submit", event => {
   event.preventDefault();
   changeThreshold(false);
@@ -854,6 +976,11 @@ refreshResults();
 function renderModelStatus() {
   const modelStatus = document.getElementById("model-status");
   const modelNames = {
+    "camera-bottle-rim-": "Kamera kalibrasyonu · PatchCore",
+    "camera-bottle-palette-v1-": "Kamera kalibrasyonu · PatchCore",
+    "camera-nut-reference-v1-": "Kamera somun referansları · PatchCore",
+    "camera-lighting-v1-": "Renk ve ışık toleransı · PatchCore",
+    "camera-metal-nut-palette-v1-": "Metal somun kamera renk profili · PatchCore",
     "camera-scene-v1-": "Arka plan ve gölge toleransı · PatchCore",
     "camera-hazelnut-palette-v1-": "Fındık kabuk paleti · PatchCore",
     "camera-hazelnut-v1-": "Fındık kamera kalibrasyonu · PatchCore",

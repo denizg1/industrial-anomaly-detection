@@ -13,8 +13,13 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
 from ..domain import Category, CategoryThreshold
-from .camera_scene import scene_variant
+from .camera_scene import LIGHTING_CONDITIONS, lighting_variant, scene_variant
 from .hazelnut_palette import CAMERA_CAPTURES, CAMERA_RGB, PALETTE_RGB, PALETTE_VERSION, REFERENCE_RGB, recolor_shell
+from .metal_nut import bore_interior
+from .metal_nut_palette import (
+    CAMERA_PALETTES, DEVELOPMENT_CAPTURES, PALETTE_VERSION as METAL_PALETTE_VERSION,
+    REFERENCE_RGB as METAL_REFERENCE_RGB, recolor_metal,
+)
 from .train import normal_rows, read_training_image, validation_threshold
 
 
@@ -28,7 +33,21 @@ HAZELNUT_CAMERA_PROFILE = "camera-hazelnut-v1"
 HAZELNUT_PALETTE_PROFILE = "camera-hazelnut-palette-v1"
 HAZELNUT_PALETTE_BANK_SIZE = 4096
 CAMERA_SCENE_PROFILE = "camera-scene-v1"
+METAL_NUT_PALETTE_PROFILE = "camera-metal-nut-palette-v1"
+CAMERA_LIGHTING_PROFILE = "camera-lighting-v1"
+CAMERA_NUT_PROFILE = "camera-nut-reference-v1"
+CAMERA_BOTTLE_PROFILE = "camera-bottle-palette-v1"
 SCENE_BANK_ADDITION = 1536
+METAL_NUT_PALETTE_BANK_ADDITION = 1024
+LIGHTING_BANK_ADDITION = 768
+CAMERA_NUT_BANK_ADDITION = 2048
+BOTTLE_PALETTE_BANK_ADDITION = 768
+# Synthetic gamma curves for the darker tones of the glass and its interior.
+BOTTLE_PALETTES = {
+    "green": (.89, .68, .84),
+    "amber": (.66, .80, 1.10),
+    "clear": (.62, .62, .62),
+}
 # (Contrast, black-level lift, RGB channel gains). These variants preserve shape and texture.
 COLOR_VARIANTS = (
     (1.18, 26, (1.06, 1.0, .94)),
@@ -62,6 +81,16 @@ def hazelnut_camera_variants(image):
                  for power in powers for pixel in range(256)]
         variants.append(image.point(table))
     return variants
+
+
+def bottle_palette_variants(image):
+    """Change the color of darker tones without moving edges or blurring detail."""
+    highlight = 220
+    return [image, *(
+        image.point([round(highlight * (pixel / highlight) ** power) if pixel < highlight else pixel
+                     for power in powers for pixel in range(256)])
+        for powers in BOTTLE_PALETTES.values()
+    )]
 
 
 class FeatureExtractor:
@@ -156,10 +185,11 @@ class PatchCore:
             # Keep shell pixels intact and suppress high-frequency texture outside the silhouette.
             background = image.filter(ImageFilter.GaussianBlur(min(image.size) / 57))
             image = Image.composite(image, background, mask)
+        bore = bore_interior(image, mask) if category == Category.METAL_NUT else None
         patches = self.extractor.patches([image])[0]
-        return patches, self._foreground_patches(mask, isqrt(len(patches)), shell_only=shell_only)
+        return patches, self._foreground_patches(mask, isqrt(len(patches)), shell_only=shell_only, bore=bore)
 
-    def _foreground_patches(self, mask, side, *, shell_only=False):
+    def _foreground_patches(self, mask, side, *, shell_only=False, bore=None):
         from torchvision.transforms import InterpolationMode
         from torchvision.transforms.functional import center_crop, resize
 
@@ -172,9 +202,26 @@ class PatchCore:
             included = center_inside & (coverage >= 230)
         else:
             included = coverage > 0
+        if bore is not None:
+            xs, ys = self._patch_center_axes(mask.size, side)
+            centers = np.ix_(ys.astype(np.intp), xs.astype(np.intp))
+            included &= np.asarray(bore)[centers].reshape(-1) == 0
         if not included.any():
             raise ValueError("Product mask is empty after alignment.")
         return included
+
+    def _patch_center_axes(self, image_size, side):
+        # Undo torchvision's short-side resize and center crop.
+        preprocess = self.extractor.preprocess
+        short_side = preprocess.resize_size[0]
+        crop_size = preprocess.crop_size[0]
+        locations = (np.arange(side) + .5) * (crop_size / side)
+        axes = []
+        for original in image_size:
+            resized = int(short_side * original / min(image_size))
+            offset = round((resized - crop_size) / 2)
+            axes.append((locations + offset) * original / resized)
+        return axes
 
     def score_with_regions(self, category, image, mask=None):
         """Return the usual score and distinct high-scoring patch centers in image coordinates."""
@@ -190,13 +237,7 @@ class PatchCore:
         if score == 0:
             return Decimal(str(score)), []
 
-        # Undo torchvision's short-side resize and center crop.
-        preprocess = self.extractor.preprocess
-        short_side = preprocess.resize_size[0]
-        crop_size = preprocess.crop_size[0]
-        resized_w, resized_h = (int(short_side * size / min(image.size)) for size in image.size)
-        left = round((resized_w - crop_size) / 2)
-        top = round((resized_h - crop_size) / 2)
+        xs, ys = self._patch_center_axes(image.size, side)
         regions = []
         grid = nearest.reshape(side, side)
         minimum = (score * .90) ** 2
@@ -204,9 +245,7 @@ class PatchCore:
             row, col = divmod(int(grid.argmax()), side)
             if regions and grid[row, col] < minimum:
                 break
-            x = (left + (col + .5) * crop_size / side) * image.width / resized_w
-            y = (top + (row + .5) * crop_size / side) * image.height / resized_h
-            regions.append([x, y])
+            regions.append([float(xs[col]), float(ys[row])])
             # Neighboring patches often describe the same physical spot.
             grid[max(0, row - 2):row + 3, max(0, col - 2):col + 3] = -np.inf
         return Decimal(str(score)), regions
@@ -217,7 +256,13 @@ class PatchCore:
         if color_profile is not None and color_profile not in COLOR_PROFILES:
             raise ValueError(f"Unknown PatchCore color profile: {color_profile}")
         bank_size = COLOR_BANK_SIZE if color_profile else BANK_SIZE
-        scene_profile = metadata["identifier"].startswith(f"{CAMERA_SCENE_PROFILE}-")
+        identifier = metadata["identifier"]
+        bottle_palette = identifier.startswith(f"{CAMERA_BOTTLE_PROFILE}-")
+        source_profile = metadata["bottle_palette"]["base_identifier"] if bottle_palette else identifier
+        camera_nut = source_profile.startswith(f"{CAMERA_NUT_PROFILE}-")
+        lighting = camera_nut or source_profile.startswith(f"{CAMERA_LIGHTING_PROFILE}-")
+        metal_palette = lighting or metadata["identifier"].startswith(f"{METAL_NUT_PALETTE_PROFILE}-")
+        scene_profile = metal_palette or metadata["identifier"].startswith(f"{CAMERA_SCENE_PROFILE}-")
         banks, thresholds = {}, {}
         for category in Category:
             vectors = artifact[f"{category.value}_vectors"]
@@ -227,6 +272,14 @@ class PatchCore:
             limit = HAZELNUT_PALETTE_BANK_SIZE if palette_bank else bank_size
             if scene_profile:
                 limit += SCENE_BANK_ADDITION
+            if metal_palette and category == Category.METAL_NUT:
+                limit += METAL_NUT_PALETTE_BANK_ADDITION
+            if lighting:
+                limit += LIGHTING_BANK_ADDITION
+            if camera_nut and category == Category.METAL_NUT:
+                limit += CAMERA_NUT_BANK_ADDITION
+            if bottle_palette and category == Category.BOTTLE:
+                limit += BOTTLE_PALETTE_BANK_ADDITION
             if (vectors.ndim != 2 or vectors.shape[1] != PATCH_DIM or not 0 < len(vectors) <= limit
                     or vectors.dtype != np.float32 or not np.isfinite(vectors).all()):
                 raise ValueError(f"Invalid PatchCore bank for {category.value}.")
@@ -387,6 +440,116 @@ def train_camera_scene(root, manifest_path, base_path, output):
     return metadata
 
 
+def train_metal_nut_palette(root, manifest_path, base_path, output):
+    if output.exists():
+        raise ValueError(f"Model already exists: {output}")
+    raw_manifest = manifest_path.read_bytes()
+    digest = hashlib.sha256(raw_manifest).hexdigest()
+    with np.load(base_path, allow_pickle=False) as base:
+        metadata = json.loads(base["metadata"].item())
+        if (metadata["manifest_sha256"] != digest or metadata.get("color_profile") != COLOR_PROFILE
+                or not metadata["identifier"].startswith(f"{CAMERA_SCENE_PROFILE}-")):
+            raise ValueError("The Metal Nut palette needs the camera scene model from the same manifest.")
+        arrays = {key: base[key] for key in base.files if key != "metadata"}
+    extractor = FeatureExtractor(arrays["backbone_weights"].tobytes(), COLOR_PROFILE)
+
+    def augment(image):
+        return [image, *(recolor_metal(image, palette) for palette in CAMERA_PALETTES)]
+
+    key = "metal_nut_vectors"
+    arrays[key], metadata["categories"][Category.METAL_NUT.value] = fit_category(
+        root.resolve(), json.loads(raw_manifest)["records"], Category.METAL_NUT, extractor,
+        METAL_NUT_PALETTE_BANK_ADDITION, augment, 1 + len(CAMERA_PALETTES), 3,
+        reference_vectors=arrays[key],
+    )
+    metadata["metal_nut_palette_calibration"] = {
+        "palette_version": METAL_PALETTE_VERSION,
+        "base_identifier": metadata["identifier"],
+        "reference_rgb": METAL_REFERENCE_RGB,
+        "reference_partition": "validation",
+        "camera_palettes": CAMERA_PALETTES,
+        "development_captures": DEVELOPMENT_CAPTURES,
+        "validation": "percentiles of per-image worst normal variant",
+    }
+    metadata["identifier"] = f"{METAL_NUT_PALETTE_PROFILE}-{digest[:12]}-{METAL_PALETTE_VERSION}"
+    save_artifact(output, arrays, metadata)
+    return metadata
+
+
+def train_camera_lighting(root, manifest_path, base_path, output):
+    if output.exists():
+        raise ValueError(f"Model already exists: {output}")
+    raw_manifest = manifest_path.read_bytes()
+    digest = hashlib.sha256(raw_manifest).hexdigest()
+    with np.load(base_path, allow_pickle=False) as base:
+        metadata = json.loads(base["metadata"].item())
+        if (metadata["manifest_sha256"] != digest or metadata.get("color_profile") != COLOR_PROFILE
+                or not metadata["identifier"].startswith(f"{METAL_NUT_PALETTE_PROFILE}-")):
+            raise ValueError("Camera lighting calibration needs the Metal Nut palette model from the same manifest.")
+        arrays = {key: base[key] for key in base.files if key != "metadata"}
+
+    extractor = FeatureExtractor(arrays["backbone_weights"].tobytes(), COLOR_PROFILE)
+    records = json.loads(raw_manifest)["records"]
+    for category in Category:
+        def augment(image):
+            return [image, *(lighting_variant(image, *parameters, angle=angle)
+                             for angle, parameters in zip((.45, -.75, 2.10), LIGHTING_CONDITIONS.values()))]
+
+        key = f"{category.value}_vectors"
+        arrays[key], settings = fit_category(
+            root.resolve(), records, category, extractor, LIGHTING_BANK_ADDITION,
+            augment, 1 + len(LIGHTING_CONDITIONS), 4, reference_vectors=arrays[key],
+        )
+        previous = metadata["categories"][category.value]
+        # Keep the existing validation-calibrated PASS boundary as an upper limit.
+        # Dimmer images alone must not make the profile accept higher scores.
+        if Decimal(settings["tau"]) - Decimal(settings["delta"]) > Decimal(previous["tau"]) - Decimal(previous["delta"]):
+            settings.update(tau=previous["tau"], delta=previous["delta"])
+        metadata["categories"][category.value] = settings
+    metadata["camera_lighting_calibration"] = {
+        "base_identifier": metadata["identifier"],
+        "training_conditions": LIGHTING_CONDITIONS,
+        "validation": "per-category worst normal variant, bounded by the prior PASS boundary",
+    }
+    metadata["identifier"] = f"{CAMERA_LIGHTING_PROFILE}-{digest[:12]}"
+    save_artifact(output, arrays, metadata)
+    return metadata
+
+
+def train_bottle_palette(root, manifest_path, base_path, output):
+    if output.exists():
+        raise ValueError(f"Model already exists: {output}")
+    raw_manifest = manifest_path.read_bytes()
+    digest = hashlib.sha256(raw_manifest).hexdigest()
+    with np.load(base_path, allow_pickle=False) as base:
+        metadata = json.loads(base["metadata"].item())
+        identifier = metadata["identifier"]
+        if (metadata["manifest_sha256"] != digest or metadata.get("color_profile") != COLOR_PROFILE
+                or not identifier.startswith((f"{CAMERA_NUT_PROFILE}-", f"{CAMERA_LIGHTING_PROFILE}-"))):
+            raise ValueError("The Bottle palette needs a combined lighting or local Nut model from the same manifest.")
+        arrays = {key: base[key] for key in base.files if key != "metadata"}
+
+    extractor = FeatureExtractor(arrays["backbone_weights"].tobytes(), COLOR_PROFILE)
+    arrays["bottle_vectors"], settings = fit_category(
+        root.resolve(), json.loads(raw_manifest)["records"], Category.BOTTLE, extractor,
+        BOTTLE_PALETTE_BANK_ADDITION, bottle_palette_variants, 1 + len(BOTTLE_PALETTES), 4,
+        reference_vectors=arrays["bottle_vectors"],
+    )
+    previous = metadata["categories"][Category.BOTTLE.value]
+    if Decimal(settings["tau"]) - Decimal(settings["delta"]) > Decimal(previous["tau"]) - Decimal(previous["delta"]):
+        settings.update(tau=previous["tau"], delta=previous["delta"])
+    metadata["categories"][Category.BOTTLE.value] = settings
+    metadata["bottle_palette"] = {
+        "base_identifier": identifier,
+        "synthetic_gamma_curves": BOTTLE_PALETTES,
+        "validation": "per-image worst normal variant, bounded by the prior PASS boundary",
+    }
+    profile_digest = hashlib.sha256(f"{identifier}:{digest}:{BOTTLE_PALETTES}".encode()).hexdigest()
+    metadata["identifier"] = f"{CAMERA_BOTTLE_PROFILE}-{profile_digest[:12]}"
+    save_artifact(output, arrays, metadata)
+    return metadata
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
@@ -398,9 +561,21 @@ def main(argv=None):
     profile.add_argument("--hazelnut-camera-from", type=Path, help="fit the Hazelnut camera cast on an existing V2 model")
     profile.add_argument("--hazelnut-palette-from", type=Path, help="extend a Hazelnut camera model with recolored shell images")
     profile.add_argument("--camera-scene-from", type=Path, help="add background and shadow variants to the Hazelnut palette model")
+    profile.add_argument("--metal-nut-palette-from", type=Path, help="add measured Metal Nut colors to a camera scene model")
+    profile.add_argument("--camera-lighting-from", type=Path, help="extend a Metal Nut palette model with lighting variants")
+    profile.add_argument("--bottle-palette-from", type=Path, help="extend a combined camera model with synthetic glass tones")
     args = parser.parse_args(argv)
     try:
-        if args.camera_scene_from:
+        if args.bottle_palette_from:
+            output = args.output or Path("models/patchcore_camera_bottle_palette.npz")
+            train_bottle_palette(args.dataset, args.manifest, args.bottle_palette_from, output)
+        elif args.camera_lighting_from:
+            output = args.output or Path("models/patchcore_camera_lighting.npz")
+            train_camera_lighting(args.dataset, args.manifest, args.camera_lighting_from, output)
+        elif args.metal_nut_palette_from:
+            output = args.output or Path("models/patchcore_camera_metal_nut_palette.npz")
+            train_metal_nut_palette(args.dataset, args.manifest, args.metal_nut_palette_from, output)
+        elif args.camera_scene_from:
             output = args.output or Path("models/patchcore_camera_scene.npz")
             train_camera_scene(args.dataset, args.manifest, args.camera_scene_from, output)
         elif args.hazelnut_palette_from:

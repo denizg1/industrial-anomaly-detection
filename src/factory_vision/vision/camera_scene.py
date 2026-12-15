@@ -4,6 +4,27 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 
+LIGHTING_CONDITIONS = {
+    "dim": (.78, (1.07, 1, .93), .06),
+    "bright": (1.16, (.96, 1, 1.06), .07),
+    "side_light": (1.04, (1.09, 1, .91), .24),
+}
+
+
+def lighting_variant(image, exposure, gains, gradient, *, angle=0):
+    """Change broad illumination while preserving pixel geometry and local detail."""
+    sample = image.copy()
+    sample.thumbnail((256, 256), Image.Resampling.LANCZOS)
+    pixels = np.asarray(sample, dtype=np.float32) / 255
+    height, width = pixels.shape[:2]
+    y, x = np.ogrid[-1:1:complex(0, height), -1:1:complex(0, width)]
+    field = exposure * (1 + gradient * (np.cos(angle) * x + np.sin(angle) * y))
+    # Compress highlights smoothly so the augmentation keeps texture in bright metal.
+    scale = field[:, :, None] * np.asarray(gains, dtype=np.float32)
+    mapped = pixels * scale / (1 + np.maximum(scale - 1, 0) * pixels ** 3)
+    return Image.fromarray(np.rint(np.clip(mapped, 0, 1) * 255).astype(np.uint8))
+
+
 def border_background(image):
     """Estimate replaceable background connected to the frame border."""
     pixels = np.asarray(image, dtype=np.int16)

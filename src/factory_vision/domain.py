@@ -30,6 +30,10 @@ class InputError(str, Enum):
     INFERENCE_FAILURE = "inference_failure"
 
 
+class UnscorableImage(ValueError):
+    """An image lacks the visual evidence required by its inspection profile."""
+
+
 class DecisionReason(str, Enum):
     BELOW_THRESHOLD = "below_threshold"
     AT_OR_ABOVE_THRESHOLD = "at_or_above_threshold"

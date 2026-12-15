@@ -222,6 +222,134 @@ class CameraStationTests(unittest.TestCase):
             self.assertEqual(crop.size, (right - left, bottom - top))
             self.assertLess(crop.width, 200)
 
+    def test_bottle_rings_are_one_product_and_closeup_without_background_is_ignored(self):
+        from factory_vision.camera.live import locate_products, sample_frame
+        from factory_vision.domain import Category
+
+        empty = Image.new("RGB", (320, 240), "#eeeeee")
+        image = empty.copy()
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((74, 37, 246, 209), outline="#232323", width=12)
+        draw.ellipse((108, 71, 212, 175), outline="#606060", width=12)
+        draw.ellipse((142, 105, 178, 141), fill="#606060")
+        reference = sample_frame(empty)
+        for background in (None, reference):
+            with self.subTest(background=background is not None):
+                regions = locate_products(image, Category.BOTTLE, background)
+                self.assertEqual(len(regions), 1)
+                self.assertAlmostEqual(regions[0].circle[0], 160, delta=3)
+                self.assertGreater(regions[0].box[2] - regions[0].box[0], 160)
+
+        closeup = Image.new("RGB", empty.size, "#68625b")
+        surface = ImageDraw.Draw(closeup)
+        surface.rectangle((0, 0, 320, 117), fill="#a6a39b")
+        surface.ellipse((116, 57, 220, 161), fill="#222222")
+        self.assertEqual(locate_products(closeup, Category.BOTTLE), [])
+        self.assertEqual(locate_products(closeup, Category.BOTTLE, reference), [])
+
+    def test_bottle_finds_the_outer_rim_when_clear_glass_has_low_contrast(self):
+        from factory_vision.camera.live import locate_products, sample_frame
+        from factory_vision.domain import Category
+
+        background = Image.new("RGB", (640, 480), (232, 232, 230))
+        image = background.copy()
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((207, 128, 433, 354), outline="#d6d6d6", width=8)
+        draw.ellipse((245, 166, 395, 316), outline="#d8d8d8", width=6)
+        image = image.filter(ImageFilter.GaussianBlur(1.25))
+        for reference in (None, sample_frame(background)):
+            with self.subTest(reference=reference is not None):
+                regions = locate_products(image, Category.BOTTLE, reference)
+                self.assertEqual(len(regions), 1)
+                self.assertAlmostEqual(regions[0].circle[0], 320, delta=4)
+                self.assertGreater(regions[0].box[2] - regions[0].box[0], 210)
+
+    def test_bottle_finds_low_contrast_glass_on_dark_and_colored_surfaces(self):
+        from factory_vision.camera.live import locate_products, sample_frame
+        from factory_vision.domain import Category
+
+        for floor, rim in (((31, 36, 42), (47, 52, 58)), ((92, 62, 44), (108, 77, 58))):
+            empty = Image.new("RGB", (480, 360), floor)
+            image = empty.copy()
+            ImageDraw.Draw(image).ellipse((142, 82, 338, 278), outline=rim, width=9)
+            for reference in (None, sample_frame(empty)):
+                self.assertEqual(locate_products(empty, Category.BOTTLE, reference), [])
+                regions = locate_products(image, Category.BOTTLE, reference)
+                self.assertEqual(len(regions), 1)
+                self.assertAlmostEqual(regions[0].circle[0], 240, delta=4)
+                self.assertGreater(regions[0].box[2] - regions[0].box[0], 185)
+
+    def test_stationary_bottle_tracks_once_on_white_paper_with_dark_table_edges(self):
+        empty = Image.new("RGB", (640, 480), "#232225")
+        draw = ImageDraw.Draw(empty)
+        for y in range(empty.height):
+            tone = 207 + y // 17
+            draw.line((46, y, 592, y), fill=(tone + 3, tone, tone - 4))
+        product = empty.copy()
+        draw = ImageDraw.Draw(product)
+        draw.ellipse((214, 112, 430, 328), outline=(159, 155, 146), width=6)
+        draw.ellipse((259, 151, 388, 280), outline=(112, 125, 106), width=12)
+        run = uuid4().hex
+
+        def send(frame, image):
+            jpeg = BytesIO()
+            image.filter(ImageFilter.GaussianBlur(1.5)).save(jpeg, "JPEG")
+            query = f"category=bottle&live=belt&direction=stationary&run={run}&frame={frame}"
+            status, body = self.request("POST", f"/api/capture/iphone?{query}", jpeg.getvalue())
+            self.assertEqual(status, 200, body)
+            return json.loads(body)
+
+        self.assertEqual(send(0, empty)["products"], [])
+        first = send(1, product)
+        self.assertEqual(len(first["new_ids"]), 1)
+        later = send(2, product)
+        self.assertEqual([p["product_id"] for p in later["products"]], first["new_ids"])
+        self.assertEqual(later["new_ids"], [])
+
+    def test_stationary_tracker_waits_for_vacancy_before_assigning_a_new_id(self):
+        from factory_vision.camera.conveyor_tracking import ConveyorTracker, REACQUIRE_NS
+        from factory_vision.camera.live import locate_products
+        from factory_vision.domain import Category
+
+        for category in Category:
+            with self.subTest(category=category):
+                empty = Image.new("RGB", (320, 240), "#dedede")
+                occupied = empty.copy()
+                draw = ImageDraw.Draw(occupied)
+                if category == Category.METAL_NUT:
+                    draw.polygon([(98, 110), (107, 84), (123, 75), (155, 77), (174, 65),
+                                  (198, 82), (212, 111), (201, 136), (175, 155),
+                                  (145, 151), (119, 161), (100, 143)], fill="#899daa")
+                    draw.ellipse((135, 94, 173, 135), fill="#151515")
+                else:
+                    color = "#ae6922" if category == Category.HAZELNUT else "#252525"
+                    draw.ellipse((109, 65, 210, 164), fill=color)
+                regions = locate_products(occupied, category)
+                self.assertEqual(len(regions), 1)
+                tracker = ConveyorTracker("stationary")
+                tracks, _ = tracker.update(regions, 0, occupied)
+                original_id = tracks[0].product_id
+                blurred = occupied.filter(ImageFilter.GaussianBlur(12))
+                tracker.update([], 1, blurred)
+                tracker.update([], REACQUIRE_NS + 2, blurred)
+                tracks, _ = tracker.update(regions, REACQUIRE_NS + 3, occupied)
+                self.assertEqual([t.product_id for t in tracks], [original_id])
+                tracker.update([], REACQUIRE_NS + 4, empty)
+                tracks, _ = tracker.update(regions, 2 * REACQUIRE_NS + 5, occupied)
+                self.assertNotEqual(tracks[0].product_id, original_id)
+
+    def test_bottle_lip_mask_retains_the_complete_ring_and_the_interior(self):
+        from factory_vision.camera.frame_selection import bottle_lip_mask
+
+        image = Image.new("RGB", (200, 200), "#b2b2b2")
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((37, 37, 163, 163), outline="#424b41", width=13)
+        full_mask = Image.new("L", image.size, 255)
+        refined = bottle_lip_mask(image, full_mask, (100, 100))
+        self.assertEqual(refined.getpixel((100, 100)), 255)
+        self.assertEqual(refined.getpixel((40, 100)), 255)
+        self.assertEqual(refined.getpixel((10, 100)), 0)
+
     def test_moving_belt_tracks_two_products_and_records_each_only_once(self):
         run = uuid4().hex
 
@@ -257,6 +385,97 @@ class CameraStationTests(unittest.TestCase):
         records = [row for row in json.loads(body)["records"] if row["product_id"] in ids]
         self.assertEqual(len(records), 3)
         self.assertTrue(all((self.output / row["image_path"]).is_file() for row in records))
+
+    def test_uploaded_video_samples_share_product_identity_and_record_video_source(self):
+        run = uuid4().hex
+        ids = set()
+        for index, x in enumerate((90, 99, 108)):
+            image = Image.new("RGB", (320, 200), "#eeeeee")
+            draw = ImageDraw.Draw(image)
+            draw.ellipse((x - 25, 65, x + 25, 119), fill="#303030")
+            draw.ellipse((x - 12, 76, x + 12, 108), outline="#cccccc", width=4)
+            jpeg = BytesIO()
+            image.save(jpeg, "JPEG")
+            query = f"category=bottle&live=belt&direction=right&run={run}&frame={index}"
+            code, body = self.request("POST", f"/api/capture/video?{query}", jpeg.getvalue())
+            self.assertEqual(code, 200, body)
+            ids.update(json.loads(body)["new_ids"])
+        self.assertEqual(len(ids), 1)
+        code, body = self.request("POST", f"/api/belt/{run}/finish")
+        self.assertEqual((code, json.loads(body)["new_ids"]), (200, []))
+        _, body = self.request("GET", "/api/results")
+        self.assertEqual([row["source"] for row in json.loads(body)["records"] if row["product_id"] in ids], ["video"])
+
+    def test_video_frame_selection_uses_media_time_instead_of_upload_delay(self):
+        empty = Image.new("RGB", (320, 240), "white")
+        first = empty.copy()
+        ImageDraw.Draw(first).ellipse((100, 72, 170, 144), fill="#303030")
+        clean = first.copy()
+        ImageDraw.Draw(clean).ellipse((114, 86, 156, 130), outline="#b0b0b0", width=3)
+        first = first.filter(ImageFilter.GaussianBlur(2))
+
+        def send(run, frame, time_us, image):
+            jpeg = BytesIO()
+            image.save(jpeg, "JPEG")
+            query = f"category=bottle&live=belt&direction=stationary&run={run}&frame={frame}&policy=fixed"
+            code, body = self.request("POST", f"/api/capture/video?{query}&video_time_us={time_us}", jpeg.getvalue())
+            self.assertEqual(code, 200, body)
+            return json.loads(body)
+
+        outcomes = []
+        for delay in (0, .2):
+            run = uuid4().hex
+            started = send(run, 0, 0, first)
+            product_id = started["products"][0]["product_id"]
+            sleep(delay)
+            send(run, 1, 33_333, clean)
+            self.request("POST", f"/api/belt/{run}/finish")
+            code, body = self.request("GET", f"/api/captures/{product_id}/evidence")
+            self.assertEqual(code, 200, body)
+            record = json.loads(body)
+            self.assertEqual(record["timing_clock"], "video")
+            self.assertEqual(record["selected"]["frame"], 1)
+            outcomes.append(tuple(record[key] for key in ("selection_ms", "simulated_processing_ms", "decision")))
+        self.assertEqual(outcomes[0], outcomes[1])
+
+    def test_two_products_get_separate_stationary_budgets_and_an_early_moving_cutoff(self):
+        frame = Image.new("RGB", (400, 240), "#242525")
+        draw = ImageDraw.Draw(frame)
+        for x in (95, 270):
+            draw.ellipse((x - 28, 90, x + 28, 146), fill="#ae6922")
+            draw.ellipse((x - 15, 101, x + 15, 135), outline="#edac5f", width=5)
+        jpeg = BytesIO()
+        frame.save(jpeg, "JPEG")
+
+        def send(run, direction, index, media_time):
+            query = (f"category=hazelnut&live=belt&direction={direction}&run={run}&frame={index}"
+                     f"&policy=fixed&video_time_us={media_time}")
+            status, body = self.request("POST", f"/api/capture/video?{query}", jpeg.getvalue())
+            self.assertEqual(status, 200, body)
+            return json.loads(body)
+
+        def records(ids):
+            self.assertEqual(len(ids), 2)
+            return [json.loads(self.request("GET", f"/api/captures/{product_id}/evidence")[1])
+                    for product_id in ids]
+
+        stationary = uuid4().hex
+        self.assertEqual(send(stationary, "stationary", 0, 0)["new_ids"], [])
+        self.assertEqual(send(stationary, "stationary", 1, 33_333)["new_ids"], [])
+        for item in records(send(stationary, "stationary", 2, 300_000)["new_ids"]):
+            self.assertEqual(item["decision_budget_start"], "processing_turn")
+            self.assertEqual(item["remaining_at_selection_ms"], 250)
+            self.assertEqual(item["simulated_processing_ms"], 80)
+            self.assertEqual(item["selection_ms"], 240)
+
+        moving = uuid4().hex
+        self.assertEqual(send(moving, "right", 0, 0)["new_ids"], [])
+        moving_records = records(send(moving, "right", 1, 33_333)["new_ids"])
+        self.assertEqual([item["simulated_processing_ms"] for item in moving_records], [113.333, 193.333])
+        for item in moving_records:
+            self.assertEqual(item["decision_budget_start"], "first_detection")
+            self.assertEqual(item["frame_budget_ms"], 50)
+            self.assertEqual(item["selection_ms"], 33.333)
 
     def test_moving_belt_waits_for_a_partial_product_to_enter_fully(self):
         run = uuid4().hex
@@ -311,6 +530,71 @@ class CameraStationTests(unittest.TestCase):
                 for region, x in zip(sorted(regions, key=lambda item: item.circle[0]), (144, 325)):
                     self.assertAlmostEqual(region.circle[0], x, delta=4)
 
+    def test_metal_nut_detection_ignores_background_patches_and_retains_tine_pixels(self):
+        from factory_vision.camera.live import locate_products, sample_frame
+        from factory_vision.domain import Category
+
+        reference = Image.new("RGB", (640, 480), "#7f6f59")
+        image = reference.copy()
+        draw = ImageDraw.Draw(image)
+        # A differently colored surface patch meets the generic size/contrast criteria.
+        draw.ellipse((80, 110, 165, 195), fill="#666167")
+        draw.ellipse((365, 90, 545, 310), fill="#483d30")
+        draw.polygon([(400, 130), (446, 130), (471, 116), (506, 145), (512, 177),
+                      (526, 199), (500, 238), (468, 233), (443, 258), (405, 230), (389, 182)],
+                     fill="#b5c6ce")
+        draw.ellipse((426, 159, 481, 214), fill="#e1e8e9")
+        draw.ellipse((435, 166, 474, 207), fill="#25282c")
+        regions = locate_products(image, Category.METAL_NUT, sample_frame(reference))
+        self.assertEqual(len(regions), 1)
+        silhouette = regions[0].silhouette.resize(image.size, Image.Resampling.NEAREST)
+        self.assertGreater(silhouette.getpixel((471, 130)), 0)  # The outer tine remains in the mask.
+        self.assertEqual(silhouette.getpixel((510, 266)), 0)   # The attached shadow is outside it.
+        self.assertEqual(silhouette.getpixel((125, 150)), 0)
+
+    def test_metal_nut_trims_a_long_soft_shadow_even_with_similar_metal_and_shadow_tones(self):
+        from factory_vision.camera.live import locate_products, sample_frame
+        from factory_vision.domain import Category
+
+        background = Image.new("RGB", (640, 480), (159, 156, 149))
+        shadow = Image.new("L", background.size)
+        shadow_draw = ImageDraw.Draw(shadow)
+        shadow_draw.line((270, 270, 510, 115), fill=255, width=63)
+        shadow_draw.ellipse((479, 84, 541, 146), fill=255)
+        image = background.copy()
+        image.paste((101, 96, 89), mask=shadow.filter(ImageFilter.GaussianBlur(12)))
+        draw = ImageDraw.Draw(image)
+        draw.polygon([(224, 216), (250, 217), (267, 208), (302, 220), (312, 243), (329, 255),
+                      (333, 277), (308, 308), (283, 309), (266, 325), (234, 310), (226, 290),
+                      (209, 275), (210, 244)], fill=(82, 83, 79))
+        draw.ellipse((244, 244, 295, 295), fill=(208, 198, 178))
+        draw.ellipse((250, 250, 289, 289), fill=(28, 28, 26))
+        for reference in (None, sample_frame(background)):
+            regions = locate_products(image, Category.METAL_NUT, reference)
+            self.assertEqual(len(regions), 1)
+            self.assertLess(regions[0].box[2], 355)
+            mask = regions[0].silhouette.resize(image.size, Image.Resampling.NEAREST)
+            self.assertEqual(mask.getpixel((400, 185)), 0)
+            self.assertEqual(mask.getpixel((266, 315)), 255)
+            self.assertEqual(mask.getpixel((316, 268)), 255)
+
+    def test_empty_reference_tolerates_an_exposure_change_at_the_frame_border(self):
+        from factory_vision.camera.live import align_background_light, locate_products, sample_frame
+        from factory_vision.domain import Category
+
+        empty = Image.new("RGB", (480, 320), (60, 65, 70))
+        brighter = Image.new("RGB", empty.size, (103, 110, 118))
+        ImageDraw.Draw(empty).rectangle((32, 68, 112, 152), fill=(35, 40, 45))
+        draw = ImageDraw.Draw(brighter)
+        draw.rectangle((32, 68, 112, 152), fill=(78, 85, 93))
+        draw.ellipse((218, 115, 296, 210), fill=(185, 122, 63))
+        reference = sample_frame(empty)
+        aligned = align_background_light(sample_frame(brighter), reference)
+        self.assertEqual(aligned.getpixel((20, 30)), (78, 85, 93))
+        regions = locate_products(brighter, Category.HAZELNUT, reference)
+        self.assertEqual(len(regions), 1)
+        self.assertAlmostEqual(regions[0].circle[0], 257, delta=4)
+
     def test_stationary_mode_records_separated_hazelnuts_once_and_accepts_new_arrivals(self):
         run = uuid4().hex
 
@@ -336,7 +620,11 @@ class CameraStationTests(unittest.TestCase):
         self.assertEqual(send(2, 70, 205, 335)["new_ids"], [])
         for frame in range(3, 8):
             send(frame, 205, 335)
-        replacement = send(8, 70, 205, 335)
+        self.assertEqual(send(8, 70, 205, 335)["new_ids"], [])
+        send(9, 205, 335)
+        from factory_vision.camera.conveyor_tracking import REACQUIRE_NS
+        sleep(REACQUIRE_NS / 1_000_000_000 + .03)
+        replacement = send(10, 70, 205, 335)
         self.assertEqual(len(replacement["new_ids"]), 1)
         self.assertTrue(ids.isdisjoint(replacement["new_ids"]))
         product_id = replacement["new_ids"][0]
@@ -420,6 +708,77 @@ class CameraStationTests(unittest.TestCase):
         self.assertEqual(evidence["frame_budget_ms"], 130)
         code, body = self.request("POST", f"/api/belt/{run}/finish")
         self.assertEqual((code, json.loads(body)), (200, {"new_ids": [product_id]}))
+
+    def test_fixed_wait_can_choose_a_less_reflective_metal_nut_frame(self):
+        from factory_vision.camera.frame_selection import FrameSelection, candidate_frame
+        from factory_vision.camera.live import ProductRegion
+        from factory_vision.domain import Category
+
+        clean = Image.new("RGB", (96, 96), "#303030")
+        silhouette = Image.new("L", clean.size)
+        ImageDraw.Draw(silhouette).ellipse((10, 10, 86, 86), fill=255)
+        clean.paste((165, 170, 175), mask=silhouette)
+        ImageDraw.Draw(clean).ellipse((32, 32, 64, 64), fill="#222222")
+        reflected = clean.copy()
+        ImageDraw.Draw(reflected).rectangle((20, 25, 43, 40), fill="#efefef")
+        region = ProductRegion((48, 48, 38), (10, 10, 87, 87), silhouette)
+        box = (0, 0, 96, 96)
+        for enabled in (False, True):
+            selection = FrameSelection()
+            for frame, image in enumerate((reflected, clean)):
+                candidate = candidate_frame(image, region, box, frame, frame, 0,
+                                            category=Category.METAL_NUT, glare_aware=enabled)
+                self.assertIsNone(candidate.issue)
+                selection.offer(candidate, image, box, region.circle)
+            self.assertEqual(selection.best.frame, int(enabled))
+
+    def test_fixed_wait_reviews_metal_nut_when_only_overexposed_frames_arrive(self):
+        image = Image.new("RGB", (320, 240), "#505050")
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((98, 66, 218, 186), fill="#ffffff")
+        draw.ellipse((139, 107, 177, 145), fill="#111111")
+        jpeg = BytesIO()
+        image.save(jpeg, "JPEG")
+        run = uuid4().hex
+        path = f"/api/capture/iphone?category=metal_nut&live=belt&direction=stationary&run={run}&frame=0&policy=fixed"
+        code, body = self.request("POST", path, jpeg.getvalue())
+        self.assertEqual(code, 200, body)
+        products = json.loads(body)["products"]
+        self.assertEqual(len(products), 1)
+        product_id = products[0]["product_id"]
+        deadline = monotonic() + 2
+        while monotonic() < deadline:
+            code, body = self.request("GET", f"/api/captures/{product_id}/evidence")
+            if code == 200:
+                break
+            sleep(.02)
+        self.assertEqual(code, 200, body)
+        evidence = json.loads(body)
+        self.assertEqual((evidence["frame_issue"], evidence["decision"], evidence["score"]),
+                         ("frame_glare_excessive", "REVIEW", None))
+        self.assertTrue(evidence["glare_aware"])
+        self.assertGreater(evidence["selected"]["saturated_fraction"], .08)
+
+    def test_first_policy_records_detected_but_unscoreable_product_when_stopped(self):
+        image = Image.new("RGB", (320, 240), "white")
+        ImageDraw.Draw(image).ellipse((100, 72, 170, 144), fill="#303030")
+        jpeg = BytesIO()
+        image.filter(ImageFilter.GaussianBlur(5)).save(jpeg, "JPEG")
+        run = uuid4().hex
+        path = f"/api/capture/iphone?category=bottle&live=belt&direction=stationary&run={run}&frame=0"
+        code, body = self.request("POST", path, jpeg.getvalue())
+        self.assertEqual(code, 200, body)
+        first = json.loads(body)
+        product_id = first["products"][0]["product_id"]
+        self.assertEqual(first["new_ids"], [])
+        self.assertFalse(first["products"][0]["has_candidate"])
+        code, body = self.request("POST", f"/api/belt/{run}/finish")
+        self.assertEqual((code, json.loads(body)["new_ids"]), (200, [product_id]))
+        code, body = self.request("GET", f"/api/captures/{product_id}/evidence")
+        self.assertEqual(code, 200, body)
+        row = json.loads(body)
+        self.assertEqual((row["frame_issue"], row["decision"], row["score"]),
+                         ("frame_quality_insufficient", "REVIEW", None))
 
     def test_fixed_wait_saves_a_blurry_frame_to_review_when_no_sharp_frame_arrives(self):
         image = Image.new("RGB", (320, 240), "white")

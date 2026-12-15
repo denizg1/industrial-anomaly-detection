@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image
 
+from .bore import bore_interior
+
 
 SIZE = 256
 BANDS = 6

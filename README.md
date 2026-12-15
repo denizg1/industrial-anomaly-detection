@@ -1,39 +1,43 @@
 # Factory Vision · Real-Time Visual Defect Detection and Automated Product Sorting System
 
-This software-only capstone compares four decision strategies on local PatchCore scores from MVTec AD. A virtual three-point conveyor models deadlines, limited REVIEW capacity and fallback REJECT. The academic experiment, its score replay, and the dashboard run locally after setup.
+Factory Vision scores Bottle, Hazelnut, and Metal Nut images locally with PatchCore. The camera station supports live capture, photos, and video. The separate simulation dashboard compares four decision strategies on shared MVTec AD scores using a virtual conveyor with sorting deadlines, limited REVIEW capacity, and fallback REJECT.
 
 ## Run on Apple Silicon macOS
 
-Open Terminal in the project directory. The final macOS run used Python 3.9.6. Create an environment and follow the PatchCore setup below if starting from a fresh copy.
+Open the terminal in the project root. For a fresh copy, create a virtual environment and install the PatchCore dependencies once. Follow [Import MVTec AD](#import-mvtec-ad) and [Build PatchCore](#build-patchcore-and-run-the-four-strategy-experiment) if you also need to create the local model and dataset manifest.
 
 ```sh
 python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[patchcore]'
 ```
 
-With dependencies installed, run the tests and launch the local station.
+Start the station with the same command for all three categories. To restart it, press Ctrl+C in the terminal that is running it, then run the command again.
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/factory-vision-camera
+PYTHONPATH=src .venv/bin/python -m factory_vision.camera.server --port 8765
 ```
 
-Open the local [experiment dashboard](http://127.0.0.1:8765/experiments) or the [camera station](http://127.0.0.1:8765/). The commands below run the lightweight legacy synthetic CLI directly from source.
+Open the local [camera station](http://127.0.0.1:8765/) or [experiment dashboard](http://127.0.0.1:8765/experiments). Model weights and datasets are stored locally. With no model installed, the dashboard still offers **Synthetic demo**. The camera station needs a local model to score images.
 
-```sh
-python3 --version
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-PYTHONPATH=src python3 -m factory_vision.cli configs/synthetic_products.json
-PYTHONPATH=src python3 -m factory_vision.cli configs/synthetic_products.json --output results/paired.json
-```
+## Run on Windows with PowerShell
 
-You can also install the package in a virtual environment with `python -m pip install .` and use the `factory-vision` command. An offline installation requires the build tools in `pyproject.toml` to be available locally. Running directly from source uses the commands above and requires only Python.
-
-Windows compatibility testing is pending. On PowerShell, the equivalent source commands are below.
+These commands use the project’s virtual environment. Run the first two lines once if you are setting up a fresh copy. Windows runtime testing is pending.
 
 ```powershell
-$env:PYTHONPATH = "src"
-py -m unittest discover -s tests -v
-py -m factory_vision.cli configs/synthetic_products.json --output results/paired.json
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[patchcore]"
+.\.venv\Scripts\python.exe -m factory_vision.camera.server --port 8765
+```
+
+Open the same local URLs listed above. The setup and training examples below use macOS shell syntax. On Windows, use the virtual environment’s Python and executables in `.venv\Scripts`.
+
+## Tests and synthetic CLI
+
+Run these commands from the project root on macOS. The synthetic CLI runs independently of a trained model.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
+PYTHONPATH=src .venv/bin/python -m factory_vision.cli configs/synthetic_products.json
 ```
 
 ## Legacy synthetic CLI scenario and output
@@ -48,18 +52,17 @@ Both policies use the same records, in input order. Time is in seconds, distance
 
 Each result includes the input product, timing parameters, decision, reason, remaining and required time, the absolute decision deadline on the simulation clock, and whether the timing budget was met. `rejected_on_time` is true when the simulated policy issues a REJECT and the timing budget is met. JSON outputs represent decimals as strings to preserve their precision. REVIEW represents a simulated manual inspection route.
 
-The sample scenarios use synthetic processing times. On the final 308-image MVTec benchmark, M4 averaged **39.70 ms** from bytes in memory to decision and **40.20 ms** from local file input through SHA-256 verification and decision. These Mac measurements exclude camera acquisition and virtual routing.
+The sample scenarios use synthetic processing times.
 
 ## Image inspection and results panel
 
-The station accepts live camera captures and JPEG or PNG uploads. It scores the selected category on the Mac or industrial PC, runs both decision policies on the same score, and shows the deadline-aware decision with the fixed-threshold decision alongside it. Each inspection is logged in `results/inspections.sqlite3`, including errors. The panel displays the last 50 records, with totals across the log. **Download CSV** and **Download JSON** export all logged inspections. Captured RGB frames and their product IDs are stored under `results/captures/<product_id>/`.
+The station accepts live camera captures, JPEG and PNG images, and browser-supported videos. It scores the selected category locally and shows the deadline-aware decision alongside the fixed-threshold decision. Each inspection is logged in `results/inspections.sqlite3`, including errors. The panel displays the last 50 records, with totals across the log. **Download CSV** and **Download JSON** export all logged inspections. Captured RGB frames and their product IDs are stored under `results/captures/<product_id>/`.
 
 The first model is an RGB patch nearest-neighbor baseline. Images are resized to 128 × 128, split into 64 patches, and described by RGB means, standard deviations and absolute gradients. Each category has its own standardized bank of up to 2,048 patches from normal training images. The image score is the maximum nearest-neighbor distance over its patches. The threshold is the higher empirical 95th percentile of normal validation scores. The uncertainty radius is half the distance between the 90th and 95th percentiles. Calibration uses the frozen manifest and verifies source file hashes. The final-test images are reserved for evaluation.
 
 ```sh
-.venv/bin/python -m pip install '.[analysis]'
+.venv/bin/python -m pip install -e '.[analysis]'
 .venv/bin/factory-vision-train data/mvtec_ad results/mvtec_ad_split.json
-.venv/bin/factory-vision-camera
 ```
 
 Open `http://127.0.0.1:8765` and choose a source and category. For a camera, click **Start inspection** once. The station acquires frames until you click the red **Stop** button. For Bottle, Hazelnut and Metal Nut in the MVTec views, it locates the product and crops around it at a category-specific scale before scoring. The original camera frame is saved and shown with a red circle. **Open the crop scored by the model** displays the actual crop. Frames with too little sharp detail wait for another capture. The CAD assembly and M14 side-view profiles score the original crop supplied by their camera setup.
@@ -68,25 +71,33 @@ Enable **Use the original MVTec dataset** to score live or uploaded images with 
 
 Select **English** in the header to use the labels in this guide. Turkish is also available. Both pages share the language preference and switch in place, keeping the current selections and displayed results. The station also remembers camera options within the browser tab when reloaded.
 
-Use a plain, contrasting background and leave a visible gap between products. For an existing image, select the file and click **Inspect image** to score the supplied image directly.
+Use a plain, contrasting background and leave a visible gap between products. Under **Photo / video file**, select a JPEG or PNG and click **Inspect image**. Enable **Reduce background influence (PatchCore)** to locate, crop and mask the product before scoring. If the product cannot be isolated, the record is marked REVIEW without a score.
+
+For Bottle inspection, point the camera straight down at the opening. Leave a visible strip of background around the complete rim. The station looks for a closed outline using local RGB contrast on plain light, dark and colored surfaces. If darker table edges are visible, it also looks for a continuous light sheet and estimates its tone locally. With diameter normalization enabled, the scorer reduces the contribution of background beyond the rim margin and keeps the original rim and interior pixels. Dark or patterned surfaces visible through clear glass can still influence the score. Stationary inspection skips outlines that touch the frame edge.
+
+When the aligned camera profile is installed, choose **Bottle** to see **Normalize bottle diameter**. It is enabled by default. The station fits the visible rim and scores the complete visible disc, including the inner surface or bottom seen through the opening, the rim, and a margin around the rim. It keeps each source view's shape and maps score markers back to the capture. Frames without a coherent, sufficiently large rim are recorded as REVIEW without a score. Clear the option to use the camera profile's original scoring geometry and keep color calibration. A top-down view only covers surfaces visible from that angle.
+
+Choose a browser-supported MP4, MOV or WebM file and click **Inspect video** to track products across the recording. Choose the on-screen travel direction for a moving conveyor. The browser samples at 30 intervals per second in video time and sends each sample with its timestamp. Selection and simulated routing use this timeline and an 80 ms simulated processing slot per product. Measured computer times are logged separately.
 
 Use **Stationary products** for multiple stationary parts of the selected category, or **Moving conveyor** for moving parts. The latter also requires the direction of travel. Click **Start inspection** to track and score each separated part once when its crop is complete and sharp enough. Keep the camera fixed and use **Save empty scene as reference** before products arrive if the background is busy. The preview shows the product ID beside its circle. The station reuses that score while the product stays in view.
 
-In both modes, **Frame selection** offers **First usable frame**, **Fixed wait**, and **Deadline-aware selection**. The timed options compare up to three complete, sufficiently sharp crops. Their collection limit is the earlier of 240 ms or the deadline after deducting actuator time, the safety margin, and a serial processing slot per queued product. Each processing slot starts at 80 ms and increases if observed inference and record creation take longer. For a 250 ms travel budget, a 30 ms actuator time and a 10 ms safety margin, up to 130 ms remains for one product or 50 ms for two simultaneous products. The record shows the calculated limit and reserve. The adaptive mode can stop sooner if another frame is unlikely to arrive before the limit. If no eligible crop arrives in time, the timed options save the available image as REVIEW with a capture-quality reason and a blank anomaly score. The first-usable-frame mode waits for an eligible frame.
+In both modes, **Frame selection** offers **First usable frame**, **Fixed wait**, and **Deadline-aware selection**. The timed options compare up to three complete, sufficiently sharp crops over at most 240 ms. In stationary mode, each product gets a separate 250 ms decision budget starting when scoring starts. Frame collection and queue time are outside that budget. In moving mode, the deadline starts at first detection. Frame collection deducts actuator time, the safety margin and a serial processing slot per queued product. For live cameras each slot starts at 80 ms and grows when inference and record creation take longer. With a 250 ms travel budget, 30 ms actuator time and 10 ms safety margin, one product has up to 130 ms for frame collection and two simultaneous products have up to 50 ms. Deadline-aware selection uses the best available usable crop when the next frame would reach or exceed the cutoff. Fixed wait also makes this early choice when multiple moving products need processing slots. An unscoreable tracked product is recorded as REVIEW with its capture-quality reason and a blank score when the selected policy completes, tracking expires, or the operator stops the inspection. During stationary inspection the same position remains assigned until it is observed empty for over 750 ms. Save an empty reference for textured surfaces. During moving inspection the tracker can recover an identity within 750 ms when the position and travel direction match. A replacement in the same position inside the grace period may retain the previous identity.
 
-**Reduce background influence (PatchCore)** is available for PatchCore in both modes. For Hazelnut, it refines the scoring mask to the visible shell within the detected region and keeps dark gaps between shell edges. For other categories it uses the detected foreground and a margin around its outline. The red circle in the preview marks the tracked product. The score uses the crop and its saved mask.
+For Metal Nut camera or video input, the timed modes offer **Prefer frames with less glare**. The option uses bright, nearly white pixels inside the product mask to rank frames. A frame with at least 8% near-saturated metal coverage is ineligible. If only such frames arrive before the collection limit, the record shows REVIEW and the glare reason. The initial 8% cutoff is a prototype setting. Toggle the option to compare the same video using identical model and timing settings. Evidence stores the measured fractions, and the selected image is passed to the existing model with its original pixels.
 
-Open a tracked inspection from **Inspection History** to see **Inspection decision record**. It stores the first eligible crop, the crop sent to the model, their timestamps and quality, the selection reason, the live score and the simulated time budget. **Play back the frames** steps through the two recorded crops. **Compare scoring on this record** scores both crops with the recorded model and thresholds, with and without the foreground mask when supported. Replay uses the same recorded inference duration for its timing comparison and does not create a second inspection record.
+**Reduce background influence (PatchCore)** is available for compatible PatchCore profiles. The aligned Bottle profile handles its own background suppression, so the separate checkbox appears when **Normalize bottle diameter** is off or the original MVTec profile is selected. For Hazelnut, it refines the scoring mask to the visible shell within the detected region and keeps dark gaps between shell edges. Metal Nut localization requires a visible through-hole. It uses the bore to identify a long, one-sided extension with a soft boundary and reduce its contribution to the crop. Its scoring mask keeps a narrow band around the tabs and excludes patch centers inside the bore. For Bottle, it uses the detected foreground and a margin around its outline. The red circle in the preview marks the tracked product. The score uses the crop and its saved mask.
 
-For a belt trial, leave visible gaps between products and verify coverage at the intended speed. A product that leaves view during a long gap, crosses too far between frames, or overlaps another product may be missed or assigned a new ID. Tracking restarts when an inspection session restarts. The software belt mode uses continuous camera frames and is unavailable for file uploads and industrial sensor-triggered capture.
+Open a tracked inspection from **Inspection History** to see **Inspection decision record**. It stores the first eligible crop, the crop sent to the model, their timestamps and quality, the selection reason, the live score, and the start of the decision budget. **Play back the frames** steps through the two recorded crops. **Compare scoring on this record** scores both crops with the matching model and recorded thresholds, with and without the foreground mask when supported. Replay uses the recorded timing and creates no new inspection record.
+
+For a belt trial, leave visible gaps between products and verify coverage at the intended speed. A product that leaves view during a long gap, crosses too far between frames, or overlaps another product may be missed or assigned a new ID. Tracking restarts when an inspection session restarts. Moving conveyor mode supports continuous camera frames and video uploads. Single-image uploads and industrial sensor-triggered captures use individual inspections.
 
 For a cluttered setup, keep the camera fixed and click **Save empty scene as reference** with the product out of view before starting. Hold the product inside the frame with the rest of the scene still. Repeat the reference capture if the camera or lighting changes. Live captures with a detected product show the same circle in the result panel.
 
-Model training is required once for a new checkout. The station automatically loads `models/baseline.npz` when present, or loads the artifact given with `--model`. If the model is unavailable or scoring fails, the record is routed to REVIEW with the error code.
+The station automatically selects the first available camera calibration, original PatchCore model, or RGB baseline in its startup order. Use `--model` to select a specific artifact. If the model is unavailable or scoring fails, the record is routed to REVIEW with the error code.
 
 Operators can select a product category and open **Threshold settings** to change the decision threshold (τ) and REVIEW radius (δ). Press **Save** to apply the pair to subsequent inspections and **Restore calibrated values** to restore the model's defaults for that category. Overrides persist in the station's SQLite database and are keyed by model ID and category. Each inspection retains the values it used. Batch experiments continue to read the model artifact's frozen calibration.
 
-The panel reports camera acquisition or upload time separately from model inference and the time from frame receipt to AI decision. The timing policy uses a simulated conveyor. Defaults are 1 m/s speed, 0.25 m distance, 30 ms actuator delay and 10 ms safety margin. They can be changed with `--speed-m-s`, `--distance-m`, `--actuator-ms`, and `--safety-ms`. Phone and factory images have their own lighting and viewpoints. Validate the model and thresholds against images from the intended camera setup before judging live detection accuracy.
+The panel shows camera acquisition or upload time, model inference time, and decision time separately. Decision timing starts at the processing turn for stationary products and at first detection for live moving products. Uploaded video uses media time for the simulated deadline and logs computer timings separately. Moving-conveyor defaults are 1 m/s speed, 0.25 m distance, 30 ms actuator delay, and 10 ms safety margin. Use `--speed-m-s`, `--distance-m`, `--actuator-ms`, and `--safety-ms` to change those settings. The stationary decision budget is 250 ms per product.
 
 ## Camera settings
 
@@ -96,32 +107,28 @@ The same station accepts iPhone, Android, and Basler area-scan sources. Within a
 
 Enable Continuity Camera on the iPhone, turn on Wi-Fi and Bluetooth on both devices, and use the same Apple Account on the iPhone and Mac. Mount and lock the iPhone near the Mac. Verify that macOS lists it as a camera. [Apple setup and requirements](https://support.apple.com/en-gb/102546)
 
-```sh
-.venv/bin/factory-vision-camera
-```
-
-On the Mac, open `http://127.0.0.1:8765` in a browser. Select **Device camera (webcam or linked phone)**, click **Start preview**, allow camera access, and select your iPhone under **Available camera**. Select the product category and click **Start inspection**. The station records this input as `mac_camera`, which also supports the Mac's own browser-accessible camera.
+On the Mac, open `http://127.0.0.1:8765` in a browser. Select **Webcam / linked phone**, click **Start preview**, allow camera access, and select your iPhone under **Available camera**. Select the product category and click **Start inspection**. The station records this input as `mac_camera`, which also supports the Mac's own browser-accessible camera.
 
 ### Android over local Wi-Fi
 
 Connect the phone and Mac to the same local Wi-Fi network. For the offline presentation, use a local network with no internet uplink, disable mobile data on the phone, and leave cloud streaming disabled. Start the local server in IP Webcam and use the address shown on the phone. [IP Webcam on Google Play](https://play.google.com/store/apps/details?id=com.pas.webcam)
 
 ```sh
-.venv/bin/factory-vision-camera --android-url http://192.168.1.20:8080
+PYTHONPATH=src .venv/bin/python -m factory_vision.camera.server --port 8765 --android-url http://192.168.1.20:8080
 ```
 
-Replace the example address with your phone's private IPv4 address and port. For IP Webcam the station requests `/shot.jpg` by default. A full local JPEG snapshot URL may be supplied in the same argument. Select **Android · Local Wi-Fi (IP Webcam)** for live preview and capture. The server retrieves frames directly from that address and stays bound to Mac loopback.
+Replace the example address with your phone's private IPv4 address and port. For IP Webcam the station requests `/shot.jpg` by default. A full local JPEG snapshot URL may be supplied in the same argument. Select **Android · Local Wi-Fi (IP Webcam)** for live preview and capture. The server retrieves frames directly from that address and serves the dashboard on localhost. In PowerShell, append the same flag to the Windows startup command.
 
 ### 2D area-scan camera and industrial PC
 
-The industrial adapter uses **Basler pylon** with a Basler USB3 Vision or GigE Vision area-scan camera. Install the appropriate pylon software on the target computer and confirm the camera is visible in its utilities. Then install the station, `pypylon`, and `numpy` in that computer's Python environment. For USB3 Vision connect the camera to a USB 3 port. For GigE Vision use the industrial PC's Ethernet interface. [Basler pylon setup](https://docs.baslerweb.com/pylon-software-suite) · [pypylon installation](https://github.com/basler/pypylon#installation)
+The industrial adapter uses **Basler pylon** with a Basler USB3 Vision or GigE Vision area-scan camera. Install pylon and confirm its utilities can see the camera. Install `pypylon` in the project's virtual environment. For USB3 Vision connect the camera to a USB 3 port. For GigE Vision use the industrial PC's Ethernet interface. [Basler pylon setup](https://docs.baslerweb.com/pylon-software-suite) · [pypylon installation](https://github.com/basler/pypylon#installation)
 
 ```sh
-factory-vision-camera --industrial
-factory-vision-camera --industrial --industrial-trigger hardware --trigger-line Line1
+.venv/bin/python -m pip install pypylon
+PYTHONPATH=src .venv/bin/python -m factory_vision.camera.server --port 8765 --industrial
 ```
 
-In software trigger and free-run modes, **Start inspection** regularly acquires new frames. In hardware mode, connect the product sensor to a camera-compatible input following the camera's I/O manual. Click **Start inspection** once to arm the first capture. The station rearms automatically after each analyzed frame or idle wait. Trigger pulses during the processing and rearming interval may be missed. The default trigger line is `Line1`. Set `--trigger-line` to the connected input and supply `--serial` when multiple cameras are connected. Windows and physical-device testing are pending. [Basler trigger configuration](https://docs.baslerweb.com/pypylon-triggered-image-acquisition)
+Use the Windows virtual environment's Python for the same flags on PowerShell. Append `--industrial-trigger hardware --trigger-line Line1` for hardware triggering and set the line to the sensor input specified in the camera manual. Click **Start inspection** to arm capture. The station rearms after each analyzed frame or idle wait, and trigger pulses during this interval may be missed. Supply `--serial` when multiple cameras are connected. Windows and physical-device testing are pending. [Basler trigger configuration](https://docs.baslerweb.com/pypylon-triggered-image-acquisition)
 
 Combine `--android-url` and `--industrial` to make all three sources available in one station.
 
@@ -129,13 +136,10 @@ Combine `--android-url` and `--industrial` to make all three sources available i
 
 Download the Bottle, Hazelnut, and Metal Nut archives from the [official MVTec AD downloads page](https://www.mvtec.com/research-teaching/datasets/mvtec-ad/downloads). Extract them into `data/mvtec_ad/` so that the `bottle`, `hazelnut`, and `metal_nut` directories sit directly under that root. Each contains the original `train/good`, `test/<defect_type>`, and `ground_truth/<defect_type>` layout.
 
-Install the optional image decoder once, then run the importer locally. The install can also use a local wheel cache. The importer makes no network calls.
+Run the importer after completing the environment setup. The importer makes no network calls.
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install '.[data]'
 .venv/bin/factory-vision-data data/mvtec_ad --seed 42 --output results/mvtec_ad_split.json
-PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
 The importer decodes each PNG, records its dimensions and original mode, and hashes its RGB pixels. Each record includes a stable product ID, a relative path, original and experimental splits, the ground-truth label, and the defect type. Available masks are checked for matching dimensions. The manifest includes counts by category, partition, and label. Resizing and backbone normalization belong to the model stage.
@@ -146,11 +150,9 @@ Use `train` for model fitting and `validation` for threshold calibration. Normal
 
 ## Build PatchCore and run the four-strategy experiment
 
-Install the optional PatchCore dependencies and obtain the public ResNet-18 ImageNet weights once. Training, scoring and replay run locally after setup. The trainer verifies the weights' SHA-256 and embeds them in the saved artifact.
+After installing the PatchCore dependencies, download the public ResNet-18 ImageNet weights once. Training, scoring, and replay run locally after setup. The trainer verifies the weights' SHA-256 and embeds them in the saved artifact.
 
 ```sh
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -e '.[patchcore]'
 mkdir -p models
 curl -fL https://download.pytorch.org/models/resnet18-f37072fd.pth -o models/resnet18-f37072fd.pth
 .venv/bin/factory-vision-train-patchcore data/mvtec_ad results/mvtec_ad_split.json
@@ -168,7 +170,7 @@ Choose a fresh output directory for each run. The runner checks the model's mani
 
 The default configuration runs nominal, tight-deadline and increased-processing scenarios at 5%, 10%, and 20% REVIEW capacity with seed 42. The same product order, scores and simulated timing trace are reused across M1–M4 and all capacities within each timing scenario. The primary point handles REJECT. The second point handles REVIEW using a budget of `floor(N × review_capacity_ratio)` per strategy. If REVIEW capacity is full or its command is late, the third point attempts fallback REJECT. A late primary REJECT or late fallback reaches the normal outlet.
 
-Each output directory contains `summary.csv` with outcome-based rates and raw counts, `products.csv` with decisions, timings and actual outputs, `events.csv` with the virtual timeline, `report.json` with the run metadata, and `scores.json` with the shared scores, calibration and original host timings. Aggregate rates in the `all` rows use pooled counts. The `near_threshold` rows describe existing products inside the uncertainty band under the original global budget. Blank CSV rates and JSON `null` represent zero denominators.
+Each output directory contains `summary.csv` with outcome-based rates and raw counts, `products.csv` with decisions, timings and actual outputs, `events.csv` with the virtual timeline, and `scores.json` with the shared scores, calibration and original host timings. Aggregate rates in the `all` rows use pooled counts. The `near_threshold` rows describe existing products inside the uncertainty band under the original global budget. Blank CSV rates and JSON `null` represent zero denominators.
 
 Replay the experiment from stored scores without running inference:
 
@@ -177,11 +179,15 @@ Replay the experiment from stored scores without running inference:
   --replay-scores results/phase6_final/scores.json --output results/patchcore_replay
 ```
 
-The RGB baseline remains available through `--model models/baseline.npz`. To use PatchCore in the camera station, pass `--model models/patchcore.npz` to its existing command.
+The RGB baseline remains available through `--model models/baseline.npz`. To explicitly load the original PatchCore model, append `--model models/patchcore.npz` to the station startup command.
+
+In the local camera station, open **Experiment Comparison**. Select **MVTec AD · Final test** and a scenario to replay the saved final-test scores. Select a strategy and product to inspect the three sorting points and the final outlet. **Summary CSV** and **Full experiment JSON** download the comparison currently displayed. **Synthetic demo** is available without the dataset or model and has no measured latency values.
+
+By default the panel reads `results/phase6_final/scores.json` when available and falls back to `results/phase4_patchcore/scores.json`. For another run, pass `--experiment-scores`, `--experiment-manifest` or `--experiment-config` to `factory-vision-camera`.
 
 ### Color-tolerant camera profile
 
-The optional camera model covers Bottle, Hazelnut and Metal Nut. Version 2 builds separate patch banks from the original normal training images and four tone and lighting variants, including stronger warm and cool casts. It keeps 22% of the original saturation when training and scoring. The validation threshold uses the highest variant score per normal validation image. Model-specific thresholds remain independent from the academic experiment. The previous camera profile still loads from `models/patchcore_camera_color.npz`.
+The optional camera model covers Bottle, Hazelnut and Metal Nut. Version 2 builds separate patch banks from the original normal training images and four tone and lighting variants, including stronger warm and cool casts. It keeps 22% of the original saturation when training and scoring. The validation threshold uses the highest variant score per normal validation image. Camera thresholds are calibrated independently from the batch comparison. The previous camera profile still loads from `models/patchcore_camera_color.npz`.
 
 ```sh
 .venv/bin/factory-vision-train-patchcore data/mvtec_ad results/mvtec_ad_split.json --color-robust
@@ -190,7 +196,7 @@ The optional camera model covers Bottle, Hazelnut and Metal Nut. Version 2 build
 
 The camera profile is intended for live trials. Its broader tone tolerance can also make some color defects harder to detect.
 
-The optional Hazelnut camera calibration extends V2 with reference images rendered at two strengths of the cast measured in four camera frames. The shell RGB medians were (134, 74, 58) from 79 normal MVTec validation images and (192.5, 115.5, 23) from four unobstructed camera crops. The frame containing an arm was excluded. Calibration changes the Hazelnut bank and its normal validation thresholds. The Bottle and Metal Nut banks are copied from V2.
+The optional Hazelnut camera calibration extends V2 with shell color variants derived from local camera crops. It changes the Hazelnut bank and its normal validation thresholds. The Bottle and Metal Nut banks are copied from V2.
 
 ```sh
 .venv/bin/factory-vision-train-patchcore data/mvtec_ad results/mvtec_ad_split.json \
@@ -208,7 +214,7 @@ PYTHONPATH=src .venv/bin/python -m factory_vision.vision.hazelnut_palette \
 .venv/bin/factory-vision-camera --model models/patchcore_camera_hazelnut_palette.npz
 ```
 
-The optional camera scene profile adds warm and cool synthetic backgrounds and soft shadows for all three categories. The augmentation estimates the background from border-connected pixels and keeps enclosed details such as the metal nut opening. Shadows change illumination while preserving geometry. The profile retains the existing camera banks, adds reference patches from normal training images, and recalibrates each category on the normal validation partition. The academic PatchCore artifact is separate.
+The optional camera scene profile adds warm and cool synthetic backgrounds and soft shadows for all three categories. The augmentation estimates the background from border-connected pixels and keeps enclosed details such as the metal nut opening. Shadows change illumination while preserving geometry. The profile retains the existing camera banks, adds reference patches from normal training images, and recalibrates each category on the normal validation partition. This profile leaves the original PatchCore artifact available for batch comparisons.
 
 ```sh
 .venv/bin/factory-vision-train-patchcore data/mvtec_ad results/mvtec_ad_split.json \
@@ -216,9 +222,39 @@ The optional camera scene profile adds warm and cool synthetic backgrounds and s
 .venv/bin/factory-vision-camera --model models/patchcore_camera_scene.npz
 ```
 
-In the local camera station, open **Experiment Comparison**. Select **MVTec AD · Final test** and a scenario to replay the saved final-test scores. Select a strategy and product to inspect the three sorting points and the final outlet. **Summary CSV** and **Full experiment JSON** download the comparison currently displayed. **Synthetic demo** is available without the dataset or model and has no measured latency values.
+The optional Metal Nut camera palette adds two measured metal tones to the camera scene model. The detail-preserving palette changes the broad metal tone and retains local texture from the original pixels. Training and threshold calibration use the original training and validation partitions, respectively. The separate palette export preserves the original dataset and copies the defect masks used for evaluation.
 
-By default the panel reads `results/phase6_final/scores.json` when available and falls back to `results/phase4_patchcore/scores.json`. For another run, pass `--experiment-scores`, `--experiment-manifest` or `--experiment-config` to `factory-vision-camera`.
+```sh
+PYTHONPATH=src .venv/bin/python -m factory_vision.vision.metal_nut_palette \
+  data/mvtec_ad results/mvtec_ad_split.json data/mvtec_metal_nut_camera_palette_v2
+.venv/bin/factory-vision-train-patchcore data/mvtec_ad results/mvtec_ad_split.json \
+  --metal-nut-palette-from models/patchcore_camera_scene.npz
+.venv/bin/factory-vision-camera --model models/patchcore_camera_metal_nut_palette.npz
+```
+
+The combined color and lighting profile covers Metal Nut, Hazelnut, and Bottle. It retains the existing camera bank, including the color palettes and background variants, and adds examples of dim, bright, and directional illumination. Validation uses its own normal images, with the previous camera profile's PASS boundary as an upper limit. The profile scores each image once. Saved empty-frame backgrounds are aligned to broad exposure or color changes estimated from the image border. Strong glare and underexposure can still obscure defects.
+
+```sh
+.venv/bin/factory-vision-train-patchcore data/mvtec_ad results/mvtec_ad_split.json \
+  --camera-lighting-from models/patchcore_camera_metal_nut_palette.npz
+```
+
+For local Metal Nut camera adaptation, put the full capture IDs of sharp, visibly normal and complete nuts in a local JSON array. Use a separate array of normal captures to calibrate the threshold at the median score and reserve other captures for evaluation. The command rechecks localization and glare, adds masked patches to the combined color and lighting profile, and retains that profile's REVIEW margin. The threshold is provisional when only a few normal camera captures are available. Camera capture files, selection lists, and model artifacts stay local.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m factory_vision.vision.camera_nut_training results/metal_nut_camera_training.json \
+  --validation-captures results/metal_nut_camera_validation.json
+```
+
+The Bottle palette extends the combined camera model with synthetic green, amber and clearer glass tones. The pixelwise curves preserve image geometry and bright highlights. Only Bottle gains new reference patches. The profile fits them on MVTec training normals, calibrates on the separate normal validation partition, and caps the PASS boundary at the previous value. A test set from a real camera and bottle type is needed to measure transfer to that setup.
+
+```sh
+.venv/bin/factory-vision-train-patchcore data/mvtec_ad results/mvtec_ad_split.json \
+  --bottle-palette-from models/patchcore_camera_nut_reference.npz
+PYTHONPATH=src .venv/bin/python -m factory_vision.vision.bottle_view data/mvtec_ad results/mvtec_ad_split.json
+```
+
+Use the standard station startup command to load the available camera profile. It loads the combined Bottle palette when available, followed by the local nut reference profile, the combined lighting profile, the Metal Nut camera palette, the original PatchCore model, and the RGB baseline. When the matching `patchcore_camera_bottle_view.npz` is next to the combined Bottle palette, Bottle gets a diameter-aligned patch bank calibrated on its separate normal validation partition. The extra references include the glass palette, transmitted light, softer acquisition, colored backgrounds, smooth variations in rim thickness, broad reflections and thin continuous glints running along the rim. A separate bank covers a narrow band around the inner rim, so a shift in the inner edge can match normal references without extending that tolerance to the center. The scorer keeps the previous validation thresholds and the captured rim and interior detail. An explicit `--model` selects a starting artifact. The **Use the original MVTec dataset** option selects the original PatchCore model. The experiment dashboard continues to use the separate frozen score snapshot.
 
 ## Metal Nut upgrade
 
@@ -233,44 +269,24 @@ The upgrade samples the part in polar coordinates at 256 × 256 to reduce sensit
 
 Using seed 1783, Metal Nut validation RGB groups are assigned to normal calibration, synthetic development, and synthetic holdout. The development set contains normal images plus deterministic scratch, discoloration, and edge-notch variants. Each candidate is calibrated on normal calibration images and ranked by development balanced accuracy, with AUROC as the tie-breaker. The selected variant and threshold are saved before scoring the synthetic holdout. The baseline is recalibrated on the same normal calibration subset for the synthetic comparison.
 
-`results/metal_nut_development.json` contains split membership, candidate metrics and the held-out synthetic results. Synthetic defects approximate selected appearances and establish a controlled comparison. The separate `results/metal_nut_v2_experiment/` replays the frozen MVTec final test with the selected model. The earlier baseline aggregate was already known when deciding to upgrade Metal Nut, so that replay is a retrospective comparison. Independent confirmation on real defects needs fresh images.
+To compare decision strategies using this optional model, use a fresh output path.
 
 ```sh
 .venv/bin/factory-vision-experiment data/mvtec_ad results/mvtec_ad_split.json \
   --model models/metal_nut_v2.npz --output results/metal_nut_v2_experiment
 ```
 
-Use a fresh output path to rerun an experiment.
-
-## External photo archive check
-
-The CAD-SD transfer check reads the authors' published ZIP and compares the original and upgraded Metal Nut models at their saved thresholds. It evaluates the normal, scratch, and paint images in the archive's test split. The original labels describe the whole screw-and-nut assembly. This archive includes a different geometry and background from MVTec Metal Nut. The result describes transfer to that setup.
-
-```sh
-PYTHONPATH=src .venv/bin/python -m factory_vision.vision.archive_check \
-  data/downloads/cad_sd.zip results/mvtec_ad_split.json \
-  --output results/metal_nut_archive
-```
-
-The runner verifies there are no exact RGB matches in the MVTec manifest and retains one copy of each identical same-label frame. The JSON report lists excluded duplicates, class counts, frozen thresholds, archive and model hashes, and per-model metrics. [CAD-SD public archive and labels](https://github.com/IshidaKengo/Co-occurrence-Anomaly-Detection-Screw-Dataset) · [Ishida et al., IEEE Access, 2023](https://doi.org/10.1109/ACCESS.2023.3234745)
-
-A second check in `results/m14_published_examples/` scores the eight labeled side-view nut photos published in Figure 2 of Kaur et al. The report preserves the source PDF hash, page rendering resolution, crop coordinates, and frozen thresholds. This is a small illustrative sample. Sample selection and the identities of the photographed parts are unknown. [Kaur et al., 2022](https://arxiv.org/abs/2207.10992)
-
 ## Profiles for other fastener views
 
-Use the CAD-SD assembly profile for a dark screw-and-nut assembly photographed on a light background. The profile aligns the elongated silhouette before scoring red surface marks and bright local marks. It fits normal training images and calibrates the threshold on a seeded normal subset, with exact duplicates grouped before the split. The comparison on the previously examined archive test set is retrospective.
-
-The M14 side-view preview uses the four published normal side views as references. Its review band is estimated from leave-one-out normal scores. The four published defective examples were scored afterward. The tiny figure sample provides a preliminary result. Estimating false rejections requires a new normal test set for this camera view.
+The optional CAD-SD and M14 artifacts support different capture setups. Use the CAD-SD profile for a screw-and-nut assembly on a light background. Use the M14 preview profile for a side view and consistent framing. If you have these local model files, start the corresponding station with one of the commands below.
 
 ```sh
-.venv/bin/factory-vision-fit-archives data/downloads/cad_sd.zip \
-  data/downloads/m14_kaur_2207.10992.pdf results/m14_published_examples/report.json
-.venv/bin/factory-vision-camera --port 8767 --model models/metal_nut_cad_sd.npz
-.venv/bin/factory-vision-camera --port 8768 --model models/metal_nut_m14_preview.npz
+PYTHONPATH=src .venv/bin/python -m factory_vision.camera.server --port 8767 --model models/metal_nut_cad_sd.npz
+PYTHONPATH=src .venv/bin/python -m factory_vision.camera.server --port 8768 --model models/metal_nut_m14_preview.npz
 ```
 
-The M14 training command uses Poppler's `pdftoppm` to reconstruct the published crops. For either panel, choose **Metal Nut** and upload an image from the matching view. Each profile has separate threshold settings and an independent model ID in the inspection history. `results/fastener_archive_adaptation/` contains both comparisons and their sample-level scores.
+Open the matching localhost port, choose **Metal Nut**, and upload an image from the corresponding view. Each profile uses its own thresholds.
 
 ## Data and privacy
 
-Store datasets, model weights, and generated reports in the ignored `data/`, `models/`, and `results/` directories. MVTec Software GmbH releases MVTec AD under CC BY-NC-SA 4.0. The project uses it for academic research. Commercial work requires appropriately licensed or customer-owned data and a review of dependencies and model weights. [MVTec AD license and attribution](https://www.mvtec.com/research-teaching/datasets/mvtec-ad)
+Store datasets, model weights, and inspection data in `data/`, `models/`, and `results/`. Git ignores these directories. MVTec Software GmbH releases MVTec AD under CC BY-NC-SA 4.0. Review the dataset and dependency licenses before commercial use. [MVTec AD license and attribution](https://www.mvtec.com/research-teaching/datasets/mvtec-ad)

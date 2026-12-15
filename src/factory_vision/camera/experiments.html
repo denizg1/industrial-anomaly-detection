@@ -112,6 +112,21 @@
             <a class="station-link" id="experiment-json" download>Tam deney JSON</a>
           </div>
         </div>
+        <div class="comparison-scope">
+          <div>
+            <label for="comparison-category">Kategori filtresi</label>
+            <select id="comparison-category">
+              <option value="all">Hepsi</option>
+              <option value="hazelnut">Fındık</option>
+              <option value="metal_nut">Metal somun</option>
+              <option value="bottle">Şişe</option>
+            </select>
+          </div>
+          <p class="subtle">
+            <output id="comparison-count" for="comparison-category"></output>
+            <span>REVIEW bütçesi deneyin tamamı için ortaktır.</span>
+          </p>
+        </div>
         <div class="table-scroll">
           <table class="comparison-table">
             <thead>

@@ -6,7 +6,7 @@ import re
 import sqlite3
 from base64 import b64encode
 from collections import OrderedDict, deque
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from decimal import Decimal, DecimalException, InvalidOperation
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
@@ -33,6 +33,8 @@ STATIC = {
     "/experiments.css": ("experiments.css", "text/css; charset=utf-8"),
     "/experiments.js": ("experiments.js", "text/javascript; charset=utf-8"),
 }
+
+STATIONARY_BUDGET_S = Decimal("0.25")
 
 
 def _threshold_number(value) -> Decimal:
@@ -64,7 +66,8 @@ class CaptureHandler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
-        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -75,6 +78,8 @@ class CaptureHandler(BaseHTTPRequestHandler):
         profile = parse_qs(url.query).get("model_profile", ["configured"])[0]
         if profile == "configured":
             return self.server.model
+        if profile == "configured_unaligned" and getattr(self.server.model, "aligned_bottle", False):
+            return self.server.model.base
         if profile == "original_mvtec" and self.server.original_model is not None:
             return self.server.original_model
         raise ValueError("Orijinal MVTec modeli kullanılamıyor." if profile == "original_mvtec"
@@ -172,6 +177,7 @@ class CaptureHandler(BaseHTTPRequestHandler):
             "/api/capture/android": "android",
             "/api/capture/industrial": "industrial",
             "/api/capture/file": "file",
+            "/api/capture/video": "video",
         }
         source = routes.get(url.path)
         if source is None and url.path != "/api/thresholds" and replay is None:
@@ -187,8 +193,9 @@ class CaptureHandler(BaseHTTPRequestHandler):
         query = parse_qs(url.query)
         live = query.get("live", [""])[0]
         hardware = source == "industrial" and self.server.config["industrial_trigger"] == "hardware"
-        if live and (live not in ("new", "ongoing", "reference", "belt") or source == "file"
-                     or (live in ("reference", "belt") and hardware)):
+        unsupported_live = live and (live not in ("new", "ongoing", "reference", "belt") or source == "file"
+                                     or (live in ("reference", "belt") and hardware))
+        if unsupported_live or (source == "video" and live != "belt"):
             return self._json(400, {"error": "Invalid live inspection mode."})
         reference = query.get("reference", [""])[0]
         background = None
@@ -198,8 +205,15 @@ class CaptureHandler(BaseHTTPRequestHandler):
                                    if (key, camera) == (reference, source)), None)
             if background is None:
                 return self._json(409, {"error": "Boş kadrajın referansı sona erdi. Lütfen yeniden kaydet."})
+        video_time_ns = None
         try:
             category = Category(query.get("category", [""])[0])
+            foreground = query.get("foreground", ["0"])[0]
+            if live == "belt" or source == "file":
+                if foreground not in ("0", "1"):
+                    raise ValueError("Geçersiz kare seçimi veya zemin ayarı.")
+                if foreground == "1" and not hasattr(model, "score_foreground"):
+                    raise ValueError("Zemin etkisini azaltmak için bir PatchCore modeli yükle.")
             if live == "belt":
                 from .conveyor_tracking import DIRECTIONS, STATIONARY
                 from .frame_selection import FRAME_POLICIES
@@ -211,20 +225,26 @@ class CaptureHandler(BaseHTTPRequestHandler):
                         or not re.fullmatch(r"[0-9]{1,9}", frame)):
                     raise ValueError("Invalid belt session, direction or frame number.")
                 policy = query.get("policy", ["first"])[0]
-                foreground = query.get("foreground", ["0"])[0]
-                if policy not in FRAME_POLICIES or foreground not in ("0", "1"):
+                if policy not in FRAME_POLICIES:
                     raise ValueError("Geçersiz kare seçimi veya zemin ayarı.")
-                if foreground == "1" and not hasattr(model, "score_foreground"):
-                    raise ValueError("Zemin etkisini azaltmak için bir PatchCore modeli yükle.")
-                belt_settings = (source, category, direction, reference, policy, foreground == "1", model)
+                glare = query.get("glare", ["1"])[0]
+                if glare not in ("0", "1"):
+                    raise ValueError("Geçersiz parlama ayarı.")
+                glare_aware = glare == "1" and policy != "first" and category == Category.METAL_NUT
+                belt_settings = (source, category, direction, reference, policy, foreground == "1", model, glare_aware)
                 frame = int(frame)
+                if source == "video":
+                    media_time = query.get("video_time_us", [str(frame * 1_000_000 // 30)])[0]
+                    if not re.fullmatch(r"[0-9]{1,14}", media_time):
+                        raise ValueError("Geçersiz video zaman damgası.")
+                    video_time_ns = int(media_time) * 1000
         except ValueError as error:
             return self._json(400, {"error": str(error)})
         requested_ns = perf_counter_ns()
         input_ns = None
         product_id = uuid4().hex
         try:
-            if source in ("mac_camera", "file"):
+            if source in ("mac_camera", "file", "video"):
                 length = int(self.headers.get("Content-Length", "0"))
                 allowed = ("image/jpeg", "image/png") if source == "file" else ("image/jpeg",)
                 if not 0 < length <= self.server.max_frame_bytes or self.headers.get_content_type() not in allowed:
@@ -265,24 +285,56 @@ class CaptureHandler(BaseHTTPRequestHandler):
                     self.server.backgrounds.append((reference, source, sample_frame(image)))
                 return self._json(200, {"reference": reference})
             if live == "belt":
-                return self._belt_frame(run, frame, belt_settings, image, requested_ns, input_ns, background)
+                return self._belt_frame(run, frame, belt_settings, image, requested_ns, input_ns,
+                                        background, video_time_ns)
             if live:
                 return self._live_frame(
                     product_id, category, source, image, requested_ns, input_ns,
                     save=hardware or live == "new", background=background, model=model,
                 )
-            result = self._inspect(product_id, category, source, image, requested_ns, input_ns, model=model)
-            capture = self._store_frame(image, category, source, result)
+            aligned_bottle = category == Category.BOTTLE and getattr(model, "aligned_bottle", False)
+            if source == "file" and (foreground == "1" or aligned_bottle):
+                capture = self._inspect_masked_photo(product_id, category, image, requested_ns, input_ns, model)
+            else:
+                result = self._inspect(product_id, category, source, image, requested_ns, input_ns, model=model)
+                capture = self._store_frame(image, category, source, result)
         except (OSError, sqlite3.Error) as error:
             return self._json(500, {"error": f"Could not save the capture: {error}"})
         return self._json(201, capture)
 
-    def _belt_frame(self, run, frame, settings, image, requested_ns, input_ns, background):
-        from .conveyor_tracking import ConveyorTracker, isolated_analysis_box
+    def _inspect_masked_photo(self, product_id, category, image, requested_ns, input_ns, model):
+        from .conveyor_tracking import isolated_analysis_box
+        from .frame_selection import candidate_frame
+        from .live import locate_products
+
+        regions = locate_products(image, category)
+        region = max(regions, key=lambda item: item.circle[2], default=None)
+        circle, box, mask, crop = None, None, None, None
+        issue = "frame_no_product"
+        if region is not None:
+            circle = region.circle
+            box = isolated_analysis_box(image, category, region, (item for item in regions if item is not region))
+            issue = "frame_not_isolated"
+            if box is not None:
+                candidate = candidate_frame(image, region, box, 0, input_ns, input_ns - requested_ns, category=category)
+                issue = candidate.issue
+                if not issue:
+                    crop, mask = candidate.crop, candidate.mask
+        result = self._inspect(product_id, category, "file", crop, requested_ns, input_ns, issue, model=model,
+                               foreground=mask)
+        if (category == Category.BOTTLE and getattr(model, "aligned_bottle", False) and len(regions) <= 1
+                and result["error_detail"] in {"frame_no_product", "frame_not_isolated", "bottle_rim_not_visible"}):
+            # A tight preliminary crop can cut through the rim. Retry the geometry on the uploaded frame.
+            result = self._inspect(product_id, category, "file", image, requested_ns, input_ns, model=model)
+            box = None
+        return self._store_frame(image, category, "file", result, circle, box)
+
+    def _belt_frame(self, run, frame, settings, image, requested_ns, input_ns, background, video_time_ns):
+        from .conveyor_tracking import REACQUIRE_NS, ConveyorTracker, isolated_analysis_box
         from .frame_selection import INITIAL_PROCESSING_NS, MIN_NEXT_FRAME_NS, candidate_frame
         from .live import locate_products, preview_jpeg
 
-        _, category, direction, _, policy, _, _ = settings
+        _, category, direction, _, policy, _, _, glare_aware = settings
         with self.server.belt_lock:
             session = self.server.belt_sessions.get(run)
             if session is None:
@@ -297,43 +349,61 @@ class CaptureHandler(BaseHTTPRequestHandler):
                 return self._json(400, {"error": "Bant oturumunun kamera ayarı veya kare sırası değişti."})
             self.server.belt_sessions.move_to_end(run)
             if frame == session["frame"]:
+                if video_time_ns is not None and video_time_ns != session["input_ns"]:
+                    return self._json(400, {"error": "Geçersiz video zaman damgası."})
                 return self._json(200, session["response"])
 
+            frame_ns = input_ns if video_time_ns is None else video_time_ns
+            previous_ns = session.get("input_ns")
+            if video_time_ns is not None and previous_ns is not None and frame_ns <= previous_ns:
+                return self._json(400, {"error": "Video kareleri artan zaman sırasıyla gönderilmeli."})
             regions = locate_products(image, category, background)
+            if category == Category.BOTTLE and direction == "stationary":
+                regions = [region for region in regions
+                           if 0 < region.box[0] and 0 < region.box[1]
+                           and region.box[2] < image.width and region.box[3] < image.height]
             tracker = session["tracker"]
-            tracks = tracker.update(regions)
-            next_frame_ns = max(MIN_NEXT_FRAME_NS, input_ns - session.get("input_ns", input_ns))
-            session["input_ns"] = input_ns
+            tracks, expired = tracker.update(regions, frame_ns, image, background)
+            if video_time_ns is None:
+                next_frame_ns = max(MIN_NEXT_FRAME_NS, frame_ns - (previous_ns or frame_ns))
+            else:
+                next_frame_ns = 1_000_000_000 // 30 if previous_ns is None else frame_ns - previous_ns
+            session["input_ns"] = frame_ns
             for track in tracks:
                 if track.observed_ns is None:
-                    track.observed_ns = input_ns
+                    track.observed_ns = frame_ns
             visible = {track.product_id for track in tracks}
             pending = [track for track in tracker.tracks if track.result is None and
                        (track.selection.best is not None or track.product_id in visible)]
             budget = self._capture_budget(pending, session) if policy != "first" else None
+            finish_early = direction != "stationary" and budget is not None and budget[2] > 1
             for track in tracks:
                 if track.result is not None or track.pending_record is not None:
                     continue
-                if budget and track.selection.best is not None and input_ns > track.selection.timer_deadline(budget[0])[0]:
+                if budget and track.selection.best is not None and frame_ns > track.selection.timer_deadline(budget[0])[0]:
                     continue
                 region = track.region
                 box = isolated_analysis_box(image, category, region, (other for other in regions if other is not region))
                 issue = None
-                if box is None and policy != "first":
+                if box is None:
                     box = region.analysis_box(image, category)
                     issue = "frame_not_isolated"
                 if box:
-                    candidate = candidate_frame(image, region, box, frame, input_ns, input_ns - requested_ns,
-                                                category=category, issue=issue)
-                    if not candidate.issue or policy != "first":
-                        track.selection.offer(candidate, image, box, region.circle)
+                    acquisition_ns = input_ns - requested_ns if video_time_ns is None else 0
+                    candidate = candidate_frame(image, region, box, frame, frame_ns, acquisition_ns,
+                                                category=category, issue=issue, glare_aware=glare_aware)
+                    track.selection.offer(candidate, image, box, region.circle)
 
             products, marks = [], []
+            expired_ids = {track.product_id for track in expired}
             for track in sorted(pending, key=lambda item: item.observed_ns):
                 if track.result is None and track.selection.best is not None:
-                    reason = track.selection.reason(
-                        policy, perf_counter_ns(), budget[0] if budget else None, next_frame_ns,
-                        visible=track.product_id in visible,
+                    lost = (track.missing_since_ns is not None
+                            and frame_ns - track.missing_since_ns > REACQUIRE_NS)
+                    reason = "left_view" if track.product_id in expired_ids or lost else track.selection.reason(
+                        policy, perf_counter_ns() if video_time_ns is None else frame_ns,
+                        budget[0] if budget else None, next_frame_ns,
+                        visible=track.product_id in visible, finish_early=finish_early,
                     )
                     if reason or track.pending_record:
                         self._record_belt_track(session, track, reason, budget)
@@ -361,6 +431,8 @@ class CaptureHandler(BaseHTTPRequestHandler):
         from .frame_selection import frame_collection_cutoff
 
         reserve_ns = session["reserve_ns"]
+        if tracks and session["settings"][2] == "stationary":
+            return None, reserve_ns, len(tracks)
         cutoff_ns = frame_collection_cutoff((track.observed_ns for track in tracks), self._belt_travel_ns(), reserve_ns)
         return (cutoff_ns, reserve_ns, len(tracks)) if cutoff_ns is not None else None
 
@@ -369,7 +441,7 @@ class CaptureHandler(BaseHTTPRequestHandler):
         if previous:
             previous.cancel()
         policy = session["settings"][4]
-        if policy == "first":
+        if policy == "first" or session["settings"][0] == "video":
             return
         pending = [track for track in session["tracker"].tracks
                    if track.result is None and track.selection.best is not None]
@@ -403,31 +475,68 @@ class CaptureHandler(BaseHTTPRequestHandler):
 
     def _record_belt_track(self, session, track, reason, budget=None):
         processing_started_ns = perf_counter_ns()
-        source, category, direction, _, policy, foreground, model = session["settings"]
+        source, category, direction, _, policy, foreground, model, glare_aware = session["settings"]
         selection = track.selection
         first, selected = selection.first, selection.best
         if track.pending_record is None:
-            selection_ms = (perf_counter_ns() - track.observed_ns) / 1_000_000
+            aligned_bottle = category == Category.BOTTLE and getattr(model, "aligned_bottle", False)
+            stationary = direction == "stationary"
+            timing = self.server.conveyor
+            if stationary:
+                timing = replace(timing, conveyor_speed_m_s=Decimal(1), distance_to_rejector_m=STATIONARY_BUDGET_S)
+            selection_ns = processing_started_ns
+            measured_start_ns = processing_started_ns if stationary else track.observed_ns
+            simulated_processing_ns = None
+            if source == "video":
+                selection_ns = session["input_ns"]
+                if budget and reason in ("deadline", "wait_limit", "left_view"):
+                    selection_ns = min(selection_ns, selection.timer_deadline(budget[0])[0])
+                selection_ns = max(track.observed_ns, selection_ns)
+                measured_start_ns = processing_started_ns
+                if selected.issue:
+                    simulated_processing_ns = 0 if stationary else selection_ns - track.observed_ns
+                else:
+                    available_ns = session.get("video_worker_available_ns", 0)
+                    turn_ns = max(selection_ns, available_ns)
+                    ready_ns = turn_ns + session["reserve_ns"]
+                    session["video_worker_available_ns"] = ready_ns
+                    simulated_processing_ns = ready_ns - (turn_ns if stationary else track.observed_ns)
+            selection_ms = (selection_ns - track.observed_ns) / 1_000_000
             result = self._inspect(track.product_id, category, source, None if selected.issue else selected.crop,
-                                   track.observed_ns - selected.acquisition_ns, track.observed_ns,
+                                   measured_start_ns - selected.acquisition_ns, measured_start_ns,
                                    selected.issue, model=model,
-                                   foreground=selected.mask if foreground else None)
+                                   foreground=selected.mask if foreground else None,
+                                   simulated_processing_ns=simulated_processing_ns, timing=timing)
             evidence = {
                 "product_id": track.product_id, "policy": policy, "selection_reason": reason,
-                "inspection_mode": "stationary" if direction == "stationary" else "belt",
+                "inspection_mode": "stationary" if stationary else "belt",
                 "candidate_count": selection.count, "foreground": foreground,
-                "foreground_mask_profile": "hazelnut_shell" if category == Category.HAZELNUT else "edge_margin",
-                "frame_issue": selected.issue,
+                "foreground_mask_profile": "aligned_bottle" if aligned_bottle else {
+                    Category.HAZELNUT: "hazelnut_shell",
+                    Category.BOTTLE: "bottle_lip_if_visible",
+                    Category.METAL_NUT: "edge_margin",
+                }[category],
+                "frame_issue": selected.issue or (result["error_detail"] if aligned_bottle and result["score"] is None else None),
                 "first": {"frame": first.frame, "quality": first.quality,
                           "offset_ms": (first.captured_ns - track.observed_ns) / 1_000_000},
                 "selected": {"frame": selected.frame, "quality": selected.quality,
                              "offset_ms": (selected.captured_ns - track.observed_ns) / 1_000_000},
-                "timing": {key: str(value) for key, value in asdict(self.server.conveyor).items()},
+                "timing": {key: str(value) for key, value in asdict(timing).items()},
+                "decision_budget_start": "processing_turn" if stationary else "first_detection",
                 "selection_ms": selection_ms,
-                "remaining_at_selection_ms": result["remaining_ms"] - selection_ms,
+                "remaining_at_selection_ms": result["remaining_ms"] - (0 if stationary else selection_ms),
+                "processing_budget_used_ms": result["required_ms"] - float((timing.actuator_time_s + timing.safety_margin_s) * 1000),
                 "remaining_after_reserve_ms": result["remaining_ms"] - result["required_ms"],
                 **{key: result[key] for key in ("model_id", "score", "decision", "tau", "delta", "inference_ms")},
             }
+            if simulated_processing_ns is not None:
+                evidence.update(timing_clock="video", simulated_processing_ms=simulated_processing_ns / 1_000_000,
+                                simulated_processing_reserve_ms=session["reserve_ns"] / 1_000_000)
+            if glare_aware:
+                evidence["glare_aware"] = True
+                for key, candidate in (("first", first), ("selected", selected)):
+                    evidence[key].update(glare_fraction=candidate.glare_fraction,
+                                         saturated_fraction=candidate.saturated_fraction)
             if budget is not None:
                 cutoff_ns, reserve_ns, queued_products = budget
                 limit_ns, _ = selection.timer_deadline(cutoff_ns)
@@ -440,7 +549,8 @@ class CaptureHandler(BaseHTTPRequestHandler):
         result, evidence = track.pending_record
         self._store_frame(selection.image, category, source, result, selection.circle, selection.box,
                           evidence=(evidence, first, selected))
-        session["reserve_ns"] = max(session["reserve_ns"], perf_counter_ns() - processing_started_ns)
+        if source != "video":
+            session["reserve_ns"] = max(session["reserve_ns"], perf_counter_ns() - processing_started_ns)
         track.result = result
         track.selection = None
         track.pending_record = None
@@ -611,12 +721,14 @@ class CaptureHandler(BaseHTTPRequestHandler):
         return self._threshold_settings(model)
 
     def _inspect(self, product_id, category, source, image, requested_ns, input_ns, error_detail=None, *, model,
-                 foreground=None):
+                 foreground=None, simulated_processing_ns=None, timing=None):
         override = None if model is None else self.server.inspections.threshold_overrides(model.identifier).get(category)
         return inspect(
             product_id, category, source, image, input_ns,
             (input_ns - requested_ns) / 1_000_000,
-            self.server.conveyor, model, error_detail, threshold_override=override, foreground=foreground,
+            self.server.conveyor if timing is None else timing, model, error_detail,
+            threshold_override=override, foreground=foreground,
+            simulated_processing_ns=simulated_processing_ns,
         )
 
     def _camera_frame(self, source):
@@ -635,7 +747,8 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--output", type=Path, default=Path("results/captures"))
     parser.add_argument("--database", type=Path, help="SQLite log (default: inspections.sqlite3 next to the capture directory)")
-    parser.add_argument("--model", type=Path, help="local model artifact (default: models/baseline.npz, if present)")
+    parser.add_argument("--model", type=Path,
+                        help="local model artifact (default: latest installed camera calibration, then original PatchCore or baseline)")
     parser.add_argument("--original-model", type=Path,
                         help="original MVTec PatchCore artifact (default: patchcore.npz next to the configured model)")
     parser.add_argument("--experiment-manifest", type=Path, default=Path("results/mvtec_ad_split.json"))
@@ -666,7 +779,15 @@ def main(argv=None):
             cameras["android"] = AndroidCamera(args.android_url)
         if args.industrial:
             cameras["industrial"] = IndustrialCamera(args.serial, args.industrial_trigger, args.trigger_line)
-        model_path = args.model or Path("models/baseline.npz")
+        model_dir = Path("models")
+        camera_models = (
+            model_dir / "patchcore_camera_bottle_palette.npz",
+            model_dir / "patchcore_camera_nut_reference.npz",
+            model_dir / "patchcore_camera_lighting.npz",
+            model_dir / "patchcore_camera_metal_nut_palette.npz",
+            model_dir / "patchcore.npz",
+        )
+        model_path = args.model or next((path for path in camera_models if path.is_file()), model_dir / "baseline.npz")
         if args.model or model_path.exists():
             from ..vision.models import load_model
 
@@ -681,6 +802,11 @@ def main(argv=None):
             original_model = model if original_path.resolve() == model_path.resolve() else load_model(original_path)
             if not getattr(original_model, "identifier", "").startswith(f"{VERSION}-"):
                 raise ValueError("The original MVTec model must use unmodified MVTec training images.")
+        aligned_path = model_path.with_name("patchcore_camera_bottle_view.npz")
+        if getattr(model, "identifier", "").startswith("camera-bottle-palette-v1-") and aligned_path.is_file():
+            from ..vision.bottle_view import load_bottle_view
+
+            model = load_bottle_view(model, aligned_path)
         simulation = TimingParameters(
             conveyor_speed_m_s=Decimal(str(args.speed_m_s)),
             distance_to_rejector_m=Decimal(str(args.distance_m)),
@@ -716,11 +842,17 @@ def main(argv=None):
             "industrial_trigger": args.industrial_trigger,
             "model_id": model.identifier if model is not None else None,
             "foreground_scoring": hasattr(model, "score_foreground"),
+            "aligned_bottle": getattr(model, "aligned_bottle", False),
+            "unaligned_camera": {
+                "model_id": model.base.identifier,
+                "foreground_scoring": hasattr(model.base, "score_foreground"),
+            } if getattr(model, "aligned_bottle", False) else None,
             "original_mvtec": {
                 "model_id": original_model.identifier,
                 "foreground_scoring": hasattr(original_model, "score_foreground"),
             } if original_model is not None else None,
             "stationary_tracking": True,
+            "video_upload": True,
         }
         server.max_frame_bytes = MAX_FRAME_BYTES
         server.decode = decode_frame

@@ -78,6 +78,16 @@
 .capacity h3, .metric-charts h3 { margin: 0; font-size: 1rem; }
 .capacity p { margin: .35rem 0; }
 .capacity meter { width: 100%; }
+.comparison-scope {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-bottom: .85rem;
+}
+.comparison-scope select { min-width: 11rem; margin: 0; }
+.comparison-scope p { margin: 0; font-size: .85rem; }
+.comparison-scope output { display: block; font-weight: 650; }
 .comparison-table .rate { display: block; color: #adc5b8; font-size: .82rem; }
 .comparison-table tr[data-selected="true"] { background: #23372c; }
 .metric-charts {

@@ -8,6 +8,7 @@ dist/
 /data/
 /models/
 /results/
+/output/pdf/
 /CODEX_FACTORY_VISION_PROJECT_UPDATED.md
 .env
 .env.*
