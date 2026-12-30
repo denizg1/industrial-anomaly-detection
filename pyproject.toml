@@ -24,10 +24,9 @@ factory-vision-train = "factory_vision.vision.train:main"
 factory-vision-train-patchcore = "factory_vision.vision.patchcore:main"
 factory-vision-experiment = "factory_vision.experiment:main"
 factory-vision-metal-nut = "factory_vision.vision.upgrade_metal_nut:main"
-factory-vision-fit-archives = "factory_vision.vision.fit_archives:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"factory_vision.camera" = ["*.html", "*.js", "*.css"]
+"factory_vision.camera" = ["*.html", "*.js", "*.css", "camera_thresholds.json", "fusion_thresholds.json", "category_references.npz"]

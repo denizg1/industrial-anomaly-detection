@@ -6,6 +6,10 @@
   <title>Kamera istasyonu · Factory Vision</title>
   <link rel="stylesheet" href="/station.css">
   <script src="/i18n.js" defer></script>
+  <script src="/ui.js" defer></script>
+  <script src="/station-settings.js" defer></script>
+  <script src="/station-capture.js" defer></script>
+  <script src="/station-results.js" defer></script>
   <script src="/station.js" defer></script>
 </head>
 <body>
@@ -73,28 +77,49 @@
             <option value="up">Aşağıdan yukarı</option>
           </select>
         </div>
+        <div id="belt-strategy-row" hidden>
+          <label for="belt-strategy">Bant karar stratejisi</label>
+          <select id="belt-strategy">
+            <option value="M5" selected>M5 · Risk, süre ve kota</option>
+            <option value="M4">M4 · Belirsizlik ve zaman</option>
+          </select>
+          <label for="belt-quota">REVIEW kotası</label>
+          <select id="belt-quota">
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="10" selected>10%</option>
+            <option value="20">20%</option>
+          </select>
+          <small id="belt-budget" class="subtle"></small>
+        </div>
         <div id="capture-settings-row" hidden>
           <label for="frame-policy">Kare seçimi</label>
           <select id="frame-policy">
             <option value="first">İlk uygun kare</option>
-            <option value="fixed">Sabit bekleme</option>
-            <option value="adaptive">Ayırma süresine göre</option>
+            <option value="fixed">Sabit bekleme · en fazla 3 aday / 240 ms</option>
           </select>
           <label id="glare-row" hidden><input id="glare-selection" type="checkbox" checked> Parlamayı azaltan kare seçimi</label>
         </div>
-        <label for="original-mvtec">
-          <input id="original-mvtec" type="checkbox" disabled> Orijinal MVTec veri setini kullan
-        </label>
-        <label id="bottle-alignment-row" hidden><input id="bottle-alignment" type="checkbox" checked> Şişe çapını hizala</label>
+        <fieldset class="model-options">
+          <legend>Analiz modeli</legend>
+          <label><input id="original-mvtec" type="radio" name="model" autocomplete="off" disabled> Orijinal MVTec veri setini kullan</label>
+          <label id="fv-camera-row" hidden><input id="fv-camera" type="radio" name="model" autocomplete="off"> FV Kamera · Genel kusur analizi (PatchCore)</label>
+          <label id="hybrid-fracture-row" hidden><input id="hybrid-fracture" type="radio" name="model" autocomplete="off"> Hibrit kırık ve çatlak analizi (PatchCore)</label>
+          <label id="fv-fusion-row" hidden><input id="fv-fusion" type="radio" name="model" autocomplete="off"> FV Fusion · Kırık, çatlak ve yüzey analizi (PatchCore)</label>
+        </fieldset>
         <label id="foreground-row" hidden><input id="foreground-score" type="checkbox"> Zemin etkisini azalt (PatchCore)</label>
         <p id="original-mvtec-unavailable" hidden>Orijinal MVTec modeli bulunamadı.</p>
         <button id="start" type="button">Önizlemeyi aç</button>
         <button id="background" type="button" disabled>Boş kadrajı kaydet</button>
-        <button id="capture" type="button" class="primary" disabled>İncelemeye başla</button>
+        <div id="capture-control" class="needs-model" tabindex="0" aria-describedby="model-hint">
+          <button id="capture" type="button" class="primary" disabled>İncelemeye başla</button>
+          <span id="model-hint" role="tooltip">İncelemeye başlamak için bir model seçin.</span>
+        </div>
         <details class="thresholds">
           <summary>Eşik ayarları <span id="active-threshold"></span></summary>
           <form id="threshold-form">
             <p id="threshold-context"></p>
+            <p id="filter-context" aria-live="polite" hidden></p>
             <fieldset id="threshold-fields" disabled>
               <div class="threshold-inputs">
                 <div>
@@ -139,7 +164,7 @@
       <p id="evidence-status" role="status"></p>
       <div class="table-scroll">
         <table id="evidence-table" hidden>
-          <thead><tr><th scope="col">Kare</th><th scope="col">Zemin etkisi</th><th scope="col">Skor</th><th scope="col">Karar</th><th scope="col">Kalan süre (ms)</th></tr></thead>
+          <thead><tr><th scope="col">Kare</th><th scope="col">Zemin etkisi</th><th scope="col">Skor</th><th scope="col">τ ± δ</th><th scope="col">Karar</th><th scope="col">Kalan süre (ms)</th></tr></thead>
           <tbody id="evidence-rows"></tbody>
         </table>
       </div>

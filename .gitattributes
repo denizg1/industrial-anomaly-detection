@@ -1,0 +1,9 @@
+# Preserve the exact bytes used by the frozen manifest and validation hashes.
+/results/mvtec_ad_split.json -text
+/results/phase6_final/scores.json -text
+/results/literature_comparison/validation_scores.csv -text
+/configs/conveyor_experiment.json -text
+/reproducibility/reference/*.csv -text
+/reproducibility/reference/*.gz binary
+/reproducibility/reference/low_capacity/*.csv -text
+/reproducibility/reference/low_capacity/*.gz binary

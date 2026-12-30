@@ -1,17 +1,13 @@
 """Export Metal Nut color variants from a frozen MVTec dataset."""
 
-import argparse
-import json
-import shutil
-from pathlib import Path
-from tempfile import TemporaryDirectory
+from functools import partial
 
 import numpy as np
 from PIL import Image, ImageFilter
 
 from .camera_scene import border_background
 from .metal_nut import bore_interior
-from .train import read_training_image
+from .palette_export import export_cli, export_variants
 
 
 # Median RGB of the metal surface outside the bore, excluding the lightest
@@ -52,51 +48,18 @@ def recolor_metal(image, palette):
 
 
 def export_palette(dataset, manifest, output):
-    if output.exists():
-        raise ValueError(f"Palette export already exists: {output}")
-    dataset = dataset.resolve()
-    records = [row for row in json.loads(manifest.read_text())["records"] if row["category"] == "metal_nut"]
-    if not records:
-        raise ValueError("The manifest has no Metal Nut images.")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    metadata = {
+    variants = {key: partial(recolor_metal, palette=key) for key in CAMERA_PALETTES}
+    return export_variants(dataset, manifest, output, "metal_nut", variants, {
         "palette_version": PALETTE_VERSION,
         "reference_rgb": REFERENCE_RGB,
         "reference_partition": "validation",
         "camera_palettes": CAMERA_PALETTES,
         "development_captures": DEVELOPMENT_CAPTURES,
-        "images_per_palette": len(records),
-    }
-    with TemporaryDirectory(dir=output.parent) as temporary:
-        staged = Path(temporary) / "palette"
-        staged.mkdir()
-        for row in records:
-            source = read_training_image(dataset, row)
-            for palette in CAMERA_PALETTES:
-                path = staged / palette / row["image_path"]
-                path.parent.mkdir(parents=True, exist_ok=True)
-                recolor_metal(source, palette).save(path)
-        for palette in CAMERA_PALETTES:
-            category = staged / palette / "metal_nut"
-            shutil.copytree(dataset / "metal_nut" / "ground_truth", category / "ground_truth")
-            for name in ("license.txt", "readme.txt"):
-                shutil.copy2(dataset / "metal_nut" / name, category / name)
-        (staged / "palette.json").write_text(json.dumps(metadata, indent=2) + "\n")
-        staged.rename(output)
-    return metadata
+    }, "images_per_palette")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dataset", type=Path)
-    parser.add_argument("manifest", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    try:
-        metadata = export_palette(args.dataset, args.manifest, args.output)
-    except (OSError, ValueError, KeyError) as error:
-        parser.error(str(error))
-    print(f"Exported {metadata['images_per_palette']} Metal Nut images per palette: {args.output}")
+    export_cli(__doc__, export_palette, "Exported {images_per_palette} Metal Nut images per palette: {output}")
 
 
 if __name__ == "__main__":

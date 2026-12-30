@@ -25,6 +25,34 @@ except ModuleNotFoundError:
 
 @unittest.skipIf(Image is None, "install the camera extra to test camera capture")
 class CameraStationTests(unittest.TestCase):
+    def test_station_scripts_have_static_routes(self):
+        import re
+        from importlib.resources import files
+        from factory_vision.camera.server import STATIC
+
+        assets = files("factory_vision.camera")
+        for page in ("index.html", "experiments.html"):
+            scripts = re.findall(r'<script[^>]+src="([^"]+)"', assets.joinpath(page).read_text())
+            self.assertIn("/ui.js", scripts)
+            self.assertLess(scripts.index("/ui.js"), len(scripts) - 1)
+            for url in scripts:
+                filename, content_type = STATIC[url]
+                self.assertIn("javascript", content_type)
+                self.assertTrue(assets.joinpath(filename).is_file())
+
+    def test_photo_issues_do_not_produce_a_scoring_frame(self):
+        from factory_vision.camera import photo
+        from factory_vision.domain import Category
+
+        region = SimpleNamespace(circle=(10, 10, 5))
+        for regions, issue in [([], "frame_no_product"), ([region], "frame_not_isolated")]:
+            with patch.object(photo, "locate_products", return_value=regions), \
+                    patch.object(photo, "isolated_analysis_box", return_value=None):
+                result = photo.prepare_photo(Image.new("RGB", (20, 20)), Category.BOTTLE)
+                self.assertEqual(result.issue, issue)
+                self.assertEqual(result.region_count, len(regions))
+                self.assertIsNone(result.frame)
+
     @classmethod
     def setUpClass(cls):
         picture = BytesIO()
@@ -55,7 +83,7 @@ class CameraStationTests(unittest.TestCase):
         process = subprocess.Popen(
             [
                 sys.executable, "-m", "factory_vision.camera.server",
-                "--port", "0", "--output", str(cls.output),
+                "--no-download", "--port", "0", "--output", str(cls.output),
                 "--android-url", f"http://127.0.0.1:{phone.server_port}",
             ],
             cwd=temporary.name,
@@ -406,6 +434,32 @@ class CameraStationTests(unittest.TestCase):
         _, body = self.request("GET", "/api/results")
         self.assertEqual([row["source"] for row in json.loads(body)["records"] if row["product_id"] in ids], ["video"])
 
+    def test_belt_strategy_is_fixed_per_run_and_exported(self):
+        image = Image.new("RGB", (320, 200), "#eeeeee")
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((65, 65, 115, 119), fill="#303030")
+        draw.ellipse((78, 76, 102, 108), outline="#cccccc", width=4)
+        jpeg = BytesIO()
+        image.save(jpeg, "JPEG")
+        run = uuid4().hex
+        base = f"/api/capture/video?category=bottle&live=belt&direction=right&run={run}"
+        def send(opts):
+            return self.request("POST", base + opts, jpeg.getvalue())
+        self.assertEqual(send("&frame=0&strategy=M6")[0], 400)
+        self.assertEqual(send("&frame=0&quota=150")[0], 400)
+        opts = "&frame=0&strategy=M4&quota=20"
+        code, data = send(opts)
+        self.assertEqual(code, 200)
+        pid, = json.loads(data)["new_ids"]
+        self.assertEqual(json.loads(send(opts)[1])["new_ids"], [pid])
+        self.assertEqual(send("&frame=1&strategy=M5&quota=20")[0], 400)
+        self.assertEqual(send("&frame=1&strategy=M4&quota=10")[0], 400)
+        self.request("POST", f"/api/belt/{run}/finish")
+        rows = json.loads(self.request("GET", "/api/results.json")[1])
+        matches = [r for r in rows if r["product_id"] == pid]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual((matches[0]["strategy"], matches[0]["capacity"]), ("M4", 2))
+
     def test_video_frame_selection_uses_media_time_instead_of_upload_delay(self):
         empty = Image.new("RGB", (320, 240), "white")
         first = empty.copy()
@@ -463,19 +517,97 @@ class CameraStationTests(unittest.TestCase):
         self.assertEqual(send(stationary, "stationary", 0, 0)["new_ids"], [])
         self.assertEqual(send(stationary, "stationary", 1, 33_333)["new_ids"], [])
         for item in records(send(stationary, "stationary", 2, 300_000)["new_ids"]):
+            self.assertNotIn("routing", item)
             self.assertEqual(item["decision_budget_start"], "processing_turn")
             self.assertEqual(item["remaining_at_selection_ms"], 250)
             self.assertEqual(item["simulated_processing_ms"], 80)
             self.assertEqual(item["selection_ms"], 240)
 
         moving = uuid4().hex
-        self.assertEqual(send(moving, "right", 0, 0)["new_ids"], [])
-        moving_records = records(send(moving, "right", 1, 33_333)["new_ids"])
-        self.assertEqual([item["simulated_processing_ms"] for item in moving_records], [113.333, 193.333])
-        for item in moving_records:
-            self.assertEqual(item["decision_budget_start"], "first_detection")
-            self.assertEqual(item["frame_budget_ms"], 50)
-            self.assertEqual(item["selection_ms"], 33.333)
+        # The downstream product already has less than one reserved slot left.
+        # Inspect immediately, prioritizing it over the one near the entrance.
+        first, second = records(send(moving, "right", 0, 0)["new_ids"])
+        self.assertEqual(send(moving, "right", 1, 33_333)["new_ids"], [])
+        self.assertLess(first["remaining_at_turn_ms"], second["remaining_at_turn_ms"])
+        self.assertEqual(first["queue_ms"], 0)
+        self.assertAlmostEqual(second["queue_ms"], first["processing_budget_used_ms"])
+        for item in (first, second):
+            self.assertEqual(item["routing"]["strategy"], "M5")
+            self.assertEqual(item["decision_budget_start"], "position")
+            self.assertEqual(item["frame_budget_ms"], 0)
+            self.assertEqual(item["selection_ms"], 0)
+            self.assertAlmostEqual(item["remaining_at_turn_ms"] + item["queue_ms"],
+                                   item["remaining_at_selection_ms"])
+
+    def test_belt_deadline_follows_each_direction_without_restarting(self):
+        from factory_vision.camera.conveyor_tracking import Track
+
+        for direction in ("right", "left", "up", "down"):
+            track = Track("test", SimpleNamespace(), 0)
+            def observe(t, start):
+                if direction in ("left", "up"):
+                    start = 100 - start
+                track.region.box = ((start, 10, start + 20, 30) if direction in ("left", "right")
+                                    else (10, start, 30, start + 20))
+                track.observe(t, direction, (120, 120), 250)
+
+            observe(0, 0)
+            self.assertIsNone(track.observed_ns)
+            observe(300, 20)
+            self.assertEqual(track.deadline_ns, 500)
+            observe(350, 60)
+            self.assertEqual(track.deadline_ns - 350, 100)
+            observe(400, 59)
+            self.assertEqual(track.deadline_ns, 450)
+
+    def test_partial_entry_without_a_crop_expires_without_blocking_the_queue(self):
+        from factory_vision.camera.conveyor_tracking import ConveyorTracker, REACQUIRE_NS
+        from factory_vision.camera.live import ProductRegion
+
+        tracker = ConveyorTracker("right")
+        region = ProductRegion((8, 50, 12), (0, 38, 20, 62))
+        active, _ = tracker.update([region], 0)
+        active[0].observe(0, "right", (120, 120), 250_000_000)
+        tracker.update([], 1)
+        tracker.update([], REACQUIRE_NS + 2)
+        self.assertEqual(tracker.tracks, [])
+
+    def test_single_product_is_cropped_even_without_a_hybrid_model(self):
+        for size in [(640, 480), (480, 480)]:
+            with self.subTest(size=size):
+                frame = Image.new("RGB", size, "#242525")
+                draw = ImageDraw.Draw(frame)
+                draw.ellipse((144, 140, 216, 220), fill="#ae6922")
+                draw.ellipse((162, 155, 198, 205), outline="#edac5f", width=5)
+                data = BytesIO()
+                frame.save(data, "PNG")
+                code, body = self.request("POST", "/api/capture/file?category=hazelnut",
+                                          data.getvalue(), content_type="image/png")
+                self.assertEqual(code, 201, body)
+                left, top, right, bottom = json.loads(body)["analysis_box"]
+                self.assertTrue(0 < left < 180 < right < size[0])
+                self.assertTrue(0 < top < 180 < bottom < size[1])
+
+    def test_one_upload_creates_three_unique_photo_crops(self):
+        frame = Image.new("RGB", (640, 480), "#242525")
+        draw = ImageDraw.Draw(frame)
+        for x, y in [(220, 368), (286, 140), (372, 296)]:
+            draw.ellipse((x - 36, y - 40, x + 36, y + 40), fill="#ae6922")
+            draw.ellipse((x - 18, y - 25, x + 18, y + 25), outline="#edac5f", width=5)
+        data = BytesIO()
+        frame.save(data, "PNG")
+        code, body = self.request("POST", "/api/capture/file?category=hazelnut",
+                                  data.getvalue(), content_type="image/png")
+        self.assertEqual(code, 201, body)
+        response = json.loads(body)
+        products = response["products"]
+        self.assertEqual(len(products), 3)
+        self.assertEqual(response["product_id"], products[0]["product_id"])
+        self.assertEqual(len({row["product_id"] for row in products}), 3)
+        boxes = [json.loads((self.output / row["image_path"]).with_name("capture.json").read_text())["analysis_box"]
+                 for row in products]
+        self.assertTrue(boxes[0][2] < boxes[2][0])
+        self.assertTrue(boxes[1][3] < boxes[0][1])
 
     def test_moving_belt_waits_for_a_partial_product_to_enter_fully(self):
         run = uuid4().hex
@@ -683,10 +815,17 @@ class CameraStationTests(unittest.TestCase):
         self.assertEqual(frame_collection_cutoff([65, 0], 210, 80), 115)
 
     def test_belt_commits_a_candidate_when_the_camera_stalls(self):
+        # Keep the original tight deadline. On a busy host the first frame can
+        # already consume 29 ms. Also test an early entry that must arm the timer.
+        for left in (100, 24):
+            with self.subTest(left=left):
+                self.check_stalled_camera(left)
+
+    def check_stalled_camera(self, left):
         image = Image.new("RGB", (320, 240), "white")
         draw = ImageDraw.Draw(image)
-        draw.ellipse((100, 72, 170, 144), fill="#303030")
-        draw.ellipse((113, 84, 157, 131), outline="#cccccc", width=5)
+        draw.ellipse((left, 72, left+70, 144), fill="#303030")
+        draw.ellipse((left+13, 84, left+57, 131), outline="#cccccc", width=5)
         jpeg = BytesIO()
         image.save(jpeg, "JPEG")
         run = uuid4().hex
@@ -694,8 +833,9 @@ class CameraStationTests(unittest.TestCase):
         code, body = self.request("POST", path, jpeg.getvalue())
         self.assertEqual(code, 200, body)
         waiting = json.loads(body)
-        self.assertEqual(waiting["new_ids"], [])
         product_id = waiting["products"][0]["product_id"]
+        if left == 24:
+            self.assertEqual(waiting["new_ids"], [])
         deadline = monotonic() + 2
         while monotonic() < deadline:
             code, body = self.request("GET", f"/api/captures/{product_id}/evidence")
@@ -705,9 +845,11 @@ class CameraStationTests(unittest.TestCase):
         self.assertEqual(code, 200, body)
         evidence = json.loads(body)
         self.assertEqual(evidence["selection_reason"], "deadline")
-        self.assertEqual(evidence["frame_budget_ms"], 130)
+        self.assertAlmostEqual(evidence["frame_budget_ms"], 250 * (248-left) / 248 - 40 - 80, places=5)
+        self.assertGreaterEqual(evidence["selection_ms"] + .001, evidence["frame_budget_ms"])
         code, body = self.request("POST", f"/api/belt/{run}/finish")
-        self.assertEqual((code, json.loads(body)), (200, {"new_ids": [product_id]}))
+        self.assertEqual(code, 200)
+        self.assertEqual(waiting["new_ids"] + json.loads(body)["new_ids"], [product_id])
 
     def test_fixed_wait_can_choose_a_less_reflective_metal_nut_frame(self):
         from factory_vision.camera.frame_selection import FrameSelection, candidate_frame
@@ -951,3 +1093,12 @@ class CameraStationTests(unittest.TestCase):
         csv_ids = [row["product_id"] for row in csv.DictReader(StringIO(csv_payload.decode("utf-8")))]
         self.assertEqual(json_ids, csv_ids)
         self.assertIn(first_id, json_ids)
+
+    def test_adaptive_policy_requires_moving_conveyor(self):
+        frame = BytesIO()
+        Image.new("RGB", (320, 240), "#242525").save(frame, "JPEG")
+        for direction, expected in (("stationary", 400), ("right", 200)):
+            query = (f"category=hazelnut&live=belt&direction={direction}&run={uuid4().hex}"
+                     "&frame=0&policy=adaptive&video_time_us=0")
+            status, body = self.request("POST", f"/api/capture/video?{query}", frame.getvalue())
+            self.assertEqual(status, expected, body)

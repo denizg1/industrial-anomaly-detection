@@ -1,0 +1,5581 @@
+{
+  "schema_version": 1,
+  "dataset": "MVTec AD",
+  "partition": "final_test",
+  "manifest_sha256": "0c8d5ee744fb08f5e0733048d9583f6e4d0aacc5ff16e717dfc6a182058dc6e6",
+  "model_id": "patchcore-resnet18-v1-0c8d5ee744fb",
+  "model_sha256": "0082865a1d208932786f44f5eda8065d4c6825c2886a1d0cd7154d38eee7ccef",
+  "thresholds": {
+    "metal_nut": {
+      "tau": "2.357295274734497",
+      "delta": "0.009541869163513184"
+    },
+    "hazelnut": {
+      "tau": "2.6063404083251953",
+      "delta": "0.023569822311401367"
+    },
+    "bottle": {
+      "tau": "1.7930341958999634",
+      "delta": "0.08372372388839722"
+    }
+  },
+  "warmup_per_category": {
+    "metal_nut": 3,
+    "hazelnut": 3,
+    "bottle": 3
+  },
+  "host": {
+    "os": "Darwin",
+    "os_release": "27.2.0",
+    "architecture": "arm64",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "pillow": "11.3.0"
+  },
+  "observations": {
+    "mvtec_ad/bottle/test/broken_large/000.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/000.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/000.png",
+      "score": "3.425668478012085",
+      "error": null,
+      "inference_ms": 26.844875,
+      "decision_ms": 39.703542,
+      "read_ms": 0.15225,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.711708,
+        "M2": 39.705,
+        "M3": 39.705792,
+        "M4": 39.703542
+      },
+      "file_read_and_verify_ms": 0.391084
+    },
+    "mvtec_ad/bottle/test/broken_large/001.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/001.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/001.png",
+      "score": "3.6621100902557373",
+      "error": null,
+      "inference_ms": 38.484166,
+      "decision_ms": 48.409208,
+      "read_ms": 0.179833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 48.414916,
+        "M2": 48.410333,
+        "M3": 48.410875,
+        "M4": 48.409208
+      },
+      "file_read_and_verify_ms": 0.429333
+    },
+    "mvtec_ad/bottle/test/broken_large/002.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/002.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/002.png",
+      "score": "3.0478029251098633",
+      "error": null,
+      "inference_ms": 35.875417,
+      "decision_ms": 47.643667,
+      "read_ms": 0.146083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.649751,
+        "M2": 47.644792,
+        "M3": 47.645751,
+        "M4": 47.643667
+      },
+      "file_read_and_verify_ms": 0.380416
+    },
+    "mvtec_ad/bottle/test/broken_large/003.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/003.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/003.png",
+      "score": "3.511794090270996",
+      "error": null,
+      "inference_ms": 28.714208,
+      "decision_ms": 41.235126,
+      "read_ms": 0.171792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.241751,
+        "M2": 41.236125,
+        "M3": 41.236876,
+        "M4": 41.235126
+      },
+      "file_read_and_verify_ms": 0.393833
+    },
+    "mvtec_ad/bottle/test/broken_large/004.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/004.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/004.png",
+      "score": "3.628380060195923",
+      "error": null,
+      "inference_ms": 32.723542,
+      "decision_ms": 43.128709,
+      "read_ms": 0.163833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.133459,
+        "M2": 43.129875,
+        "M3": 43.130126,
+        "M4": 43.128709
+      },
+      "file_read_and_verify_ms": 0.413291
+    },
+    "mvtec_ad/bottle/test/broken_large/005.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/005.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/005.png",
+      "score": "3.2532401084899902",
+      "error": null,
+      "inference_ms": 41.078375,
+      "decision_ms": 49.614041,
+      "read_ms": 0.182708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.621166,
+        "M2": 49.615583,
+        "M3": 49.616458,
+        "M4": 49.614041
+      },
+      "file_read_and_verify_ms": 0.427042
+    },
+    "mvtec_ad/bottle/test/broken_large/006.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/006.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/006.png",
+      "score": "3.809812068939209",
+      "error": null,
+      "inference_ms": 29.76075,
+      "decision_ms": 40.431917,
+      "read_ms": 0.1695,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.436126,
+        "M2": 40.43275,
+        "M3": 40.433125,
+        "M4": 40.431917
+      },
+      "file_read_and_verify_ms": 0.433041
+    },
+    "mvtec_ad/bottle/test/broken_large/007.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/007.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/007.png",
+      "score": "3.0480825901031494",
+      "error": null,
+      "inference_ms": 29.127333,
+      "decision_ms": 41.293,
+      "read_ms": 0.151583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.296917,
+        "M2": 41.293625,
+        "M3": 41.294333,
+        "M4": 41.293
+      },
+      "file_read_and_verify_ms": 0.382125
+    },
+    "mvtec_ad/bottle/test/broken_large/008.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/008.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/008.png",
+      "score": "3.504730224609375",
+      "error": null,
+      "inference_ms": 30.936334,
+      "decision_ms": 42.967999,
+      "read_ms": 0.139792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.975125,
+        "M2": 42.969333,
+        "M3": 42.970042,
+        "M4": 42.967999
+      },
+      "file_read_and_verify_ms": 0.376959
+    },
+    "mvtec_ad/bottle/test/broken_large/009.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/009.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/009.png",
+      "score": "3.259925365447998",
+      "error": null,
+      "inference_ms": 34.179292,
+      "decision_ms": 45.218375,
+      "read_ms": 0.167292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.223666,
+        "M2": 45.219666,
+        "M3": 45.220458,
+        "M4": 45.218375
+      },
+      "file_read_and_verify_ms": 0.406334
+    },
+    "mvtec_ad/bottle/test/broken_large/010.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/010.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/010.png",
+      "score": "3.3237080574035645",
+      "error": null,
+      "inference_ms": 36.88275,
+      "decision_ms": 49.159918,
+      "read_ms": 0.1605,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.166167,
+        "M2": 49.161084,
+        "M3": 49.161626,
+        "M4": 49.159918
+      },
+      "file_read_and_verify_ms": 0.394375
+    },
+    "mvtec_ad/bottle/test/broken_large/011.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/011.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/011.png",
+      "score": "3.0996592044830322",
+      "error": null,
+      "inference_ms": 32.017042,
+      "decision_ms": 43.172875,
+      "read_ms": 0.164917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.17725,
+        "M2": 43.173875,
+        "M3": 43.174125,
+        "M4": 43.172875
+      },
+      "file_read_and_verify_ms": 0.40525
+    },
+    "mvtec_ad/bottle/test/broken_large/012.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/012.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/012.png",
+      "score": "3.6083850860595703",
+      "error": null,
+      "inference_ms": 21.04975,
+      "decision_ms": 33.798291,
+      "read_ms": 0.150833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.80275,
+        "M2": 33.799375,
+        "M3": 33.79975,
+        "M4": 33.798291
+      },
+      "file_read_and_verify_ms": 0.397625
+    },
+    "mvtec_ad/bottle/test/broken_large/013.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/013.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/013.png",
+      "score": "3.0649659633636475",
+      "error": null,
+      "inference_ms": 21.070541,
+      "decision_ms": 34.011,
+      "read_ms": 0.155791,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.015001,
+        "M2": 34.011751,
+        "M3": 34.012167,
+        "M4": 34.011
+      },
+      "file_read_and_verify_ms": 0.394958
+    },
+    "mvtec_ad/bottle/test/broken_large/014.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/014.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/014.png",
+      "score": "3.472463369369507",
+      "error": null,
+      "inference_ms": 21.186834,
+      "decision_ms": 33.444042,
+      "read_ms": 0.128459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.448375,
+        "M2": 33.444792,
+        "M3": 33.44525,
+        "M4": 33.444042
+      },
+      "file_read_and_verify_ms": 0.373625
+    },
+    "mvtec_ad/bottle/test/broken_large/015.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/015.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/015.png",
+      "score": "3.317404270172119",
+      "error": null,
+      "inference_ms": 25.105667,
+      "decision_ms": 35.948458,
+      "read_ms": 0.131916,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.952083,
+        "M2": 35.9495,
+        "M3": 35.949458,
+        "M4": 35.948458
+      },
+      "file_read_and_verify_ms": 0.37225
+    },
+    "mvtec_ad/bottle/test/broken_large/016.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/016.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/016.png",
+      "score": "3.3828980922698975",
+      "error": null,
+      "inference_ms": 18.766958,
+      "decision_ms": 29.227167,
+      "read_ms": 0.128459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.231208,
+        "M2": 29.227875,
+        "M3": 29.228125,
+        "M4": 29.227167
+      },
+      "file_read_and_verify_ms": 0.363167
+    },
+    "mvtec_ad/bottle/test/broken_large/017.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/017.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/017.png",
+      "score": "3.4740371704101562",
+      "error": null,
+      "inference_ms": 23.495708,
+      "decision_ms": 34.997041,
+      "read_ms": 0.141875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.000375,
+        "M2": 34.997791,
+        "M3": 34.997958,
+        "M4": 34.997041
+      },
+      "file_read_and_verify_ms": 0.378542
+    },
+    "mvtec_ad/bottle/test/broken_large/018.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/018.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/018.png",
+      "score": "3.3643879890441895",
+      "error": null,
+      "inference_ms": 28.316083,
+      "decision_ms": 35.18325,
+      "read_ms": 0.113459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.186708,
+        "M2": 35.184041,
+        "M3": 35.184333,
+        "M4": 35.18325
+      },
+      "file_read_and_verify_ms": 0.279542
+    },
+    "mvtec_ad/bottle/test/broken_large/019.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_large/019.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_large/019.png",
+      "score": "3.391009569168091",
+      "error": null,
+      "inference_ms": 23.961459,
+      "decision_ms": 34.898625,
+      "read_ms": 0.132209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.9025,
+        "M2": 34.899542,
+        "M3": 34.899875,
+        "M4": 34.898625
+      },
+      "file_read_and_verify_ms": 0.372292
+    },
+    "mvtec_ad/bottle/test/broken_small/000.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/000.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/000.png",
+      "score": "2.554886817932129",
+      "error": null,
+      "inference_ms": 25.558625,
+      "decision_ms": 36.693791,
+      "read_ms": 0.140042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.697375,
+        "M2": 36.6945,
+        "M3": 36.694666,
+        "M4": 36.693791
+      },
+      "file_read_and_verify_ms": 0.384792
+    },
+    "mvtec_ad/bottle/test/broken_small/001.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/001.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/001.png",
+      "score": "3.3447492122650146",
+      "error": null,
+      "inference_ms": 25.249417,
+      "decision_ms": 37.481709,
+      "read_ms": 0.135459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.484792,
+        "M2": 37.482334,
+        "M3": 37.482875,
+        "M4": 37.481709
+      },
+      "file_read_and_verify_ms": 0.382125
+    },
+    "mvtec_ad/bottle/test/broken_small/002.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/002.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/002.png",
+      "score": "3.345641851425171",
+      "error": null,
+      "inference_ms": 26.020292,
+      "decision_ms": 36.149209,
+      "read_ms": 0.132291,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.153583,
+        "M2": 36.149833,
+        "M3": 36.151,
+        "M4": 36.149209
+      },
+      "file_read_and_verify_ms": 0.381291
+    },
+    "mvtec_ad/bottle/test/broken_small/003.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/003.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/003.png",
+      "score": "3.5549890995025635",
+      "error": null,
+      "inference_ms": 24.911875,
+      "decision_ms": 36.334,
+      "read_ms": 0.137959,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.337541,
+        "M2": 36.334708,
+        "M3": 36.335084,
+        "M4": 36.334
+      },
+      "file_read_and_verify_ms": 0.381625
+    },
+    "mvtec_ad/bottle/test/broken_small/004.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/004.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/004.png",
+      "score": "3.8278563022613525",
+      "error": null,
+      "inference_ms": 29.935,
+      "decision_ms": 40.216916,
+      "read_ms": 0.142959,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.220708,
+        "M2": 40.217541,
+        "M3": 40.218208,
+        "M4": 40.216916
+      },
+      "file_read_and_verify_ms": 0.387709
+    },
+    "mvtec_ad/bottle/test/broken_small/005.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/005.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/005.png",
+      "score": "3.148085594177246",
+      "error": null,
+      "inference_ms": 27.420125,
+      "decision_ms": 39.56775,
+      "read_ms": 0.140958,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.5725,
+        "M2": 39.568625,
+        "M3": 39.569208,
+        "M4": 39.56775
+      },
+      "file_read_and_verify_ms": 0.38225
+    },
+    "mvtec_ad/bottle/test/broken_small/006.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/006.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/006.png",
+      "score": "3.168020248413086",
+      "error": null,
+      "inference_ms": 33.644792,
+      "decision_ms": 45.890417,
+      "read_ms": 0.146334,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.896,
+        "M2": 45.891375,
+        "M3": 45.891833,
+        "M4": 45.890417
+      },
+      "file_read_and_verify_ms": 0.39025
+    },
+    "mvtec_ad/bottle/test/broken_small/007.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/007.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/007.png",
+      "score": "2.7130157947540283",
+      "error": null,
+      "inference_ms": 35.404542,
+      "decision_ms": 47.910833,
+      "read_ms": 0.164917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.915416,
+        "M2": 47.912125,
+        "M3": 47.912291,
+        "M4": 47.910833
+      },
+      "file_read_and_verify_ms": 0.410792
+    },
+    "mvtec_ad/bottle/test/broken_small/008.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/008.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/008.png",
+      "score": "2.9244000911712646",
+      "error": null,
+      "inference_ms": 23.332,
+      "decision_ms": 34.104751,
+      "read_ms": 0.166542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.109292,
+        "M2": 34.105917,
+        "M3": 34.106084,
+        "M4": 34.104751
+      },
+      "file_read_and_verify_ms": 0.41075
+    },
+    "mvtec_ad/bottle/test/broken_small/009.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/009.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/009.png",
+      "score": "3.436537504196167",
+      "error": null,
+      "inference_ms": 20.654333,
+      "decision_ms": 32.83325,
+      "read_ms": 0.146375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.836542,
+        "M2": 32.834042,
+        "M3": 32.834542,
+        "M4": 32.83325
+      },
+      "file_read_and_verify_ms": 0.39175
+    },
+    "mvtec_ad/bottle/test/broken_small/010.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/010.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/010.png",
+      "score": "3.537473440170288",
+      "error": null,
+      "inference_ms": 22.424792,
+      "decision_ms": 34.589958,
+      "read_ms": 0.139,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.594291,
+        "M2": 34.590916,
+        "M3": 34.591499,
+        "M4": 34.589958
+      },
+      "file_read_and_verify_ms": 0.38175
+    },
+    "mvtec_ad/bottle/test/broken_small/011.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/011.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/011.png",
+      "score": "2.939270496368408",
+      "error": null,
+      "inference_ms": 21.129666,
+      "decision_ms": 31.448001,
+      "read_ms": 0.158334,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.452293,
+        "M2": 31.448918,
+        "M3": 31.4495,
+        "M4": 31.448001
+      },
+      "file_read_and_verify_ms": 0.40525
+    },
+    "mvtec_ad/bottle/test/broken_small/012.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/012.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/012.png",
+      "score": "3.5192360877990723",
+      "error": null,
+      "inference_ms": 28.82325,
+      "decision_ms": 41.138917,
+      "read_ms": 0.142084,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.142959,
+        "M2": 41.140043,
+        "M3": 41.140209,
+        "M4": 41.138917
+      },
+      "file_read_and_verify_ms": 0.384625
+    },
+    "mvtec_ad/bottle/test/broken_small/013.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/013.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/013.png",
+      "score": "2.898860216140747",
+      "error": null,
+      "inference_ms": 29.734208,
+      "decision_ms": 43.383333,
+      "read_ms": 0.153833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.386916,
+        "M2": 43.384333,
+        "M3": 43.38425,
+        "M4": 43.383333
+      },
+      "file_read_and_verify_ms": 0.395167
+    },
+    "mvtec_ad/bottle/test/broken_small/014.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/014.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/014.png",
+      "score": "2.9358177185058594",
+      "error": null,
+      "inference_ms": 28.783917,
+      "decision_ms": 35.790625,
+      "read_ms": 0.109375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.794833,
+        "M2": 35.791458,
+        "M3": 35.791833,
+        "M4": 35.790625
+      },
+      "file_read_and_verify_ms": 0.28075
+    },
+    "mvtec_ad/bottle/test/broken_small/015.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/015.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/015.png",
+      "score": "3.032245635986328",
+      "error": null,
+      "inference_ms": 25.121625,
+      "decision_ms": 35.210126,
+      "read_ms": 0.1325,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.214376,
+        "M2": 35.210959,
+        "M3": 35.21125,
+        "M4": 35.210126
+      },
+      "file_read_and_verify_ms": 0.371958
+    },
+    "mvtec_ad/bottle/test/broken_small/016.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/016.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/016.png",
+      "score": "3.465034246444702",
+      "error": null,
+      "inference_ms": 31.441708,
+      "decision_ms": 43.846749,
+      "read_ms": 0.145083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.850542,
+        "M2": 43.847749,
+        "M3": 43.847874,
+        "M4": 43.846749
+      },
+      "file_read_and_verify_ms": 0.389125
+    },
+    "mvtec_ad/bottle/test/broken_small/017.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/017.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/017.png",
+      "score": "3.855158805847168",
+      "error": null,
+      "inference_ms": 31.096959,
+      "decision_ms": 42.616417,
+      "read_ms": 0.145459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.621001,
+        "M2": 42.617708,
+        "M3": 42.617542,
+        "M4": 42.616417
+      },
+      "file_read_and_verify_ms": 0.394917
+    },
+    "mvtec_ad/bottle/test/broken_small/018.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/018.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/018.png",
+      "score": "3.892526626586914",
+      "error": null,
+      "inference_ms": 23.027666,
+      "decision_ms": 33.436375,
+      "read_ms": 0.141959,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.440292,
+        "M2": 33.437375,
+        "M3": 33.437375,
+        "M4": 33.436375
+      },
+      "file_read_and_verify_ms": 0.3865
+    },
+    "mvtec_ad/bottle/test/broken_small/019.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/019.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/019.png",
+      "score": "3.3923683166503906",
+      "error": null,
+      "inference_ms": 20.445417,
+      "decision_ms": 32.696626,
+      "read_ms": 0.154208,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.700876,
+        "M2": 32.6975,
+        "M3": 32.698084,
+        "M4": 32.696626
+      },
+      "file_read_and_verify_ms": 0.395291
+    },
+    "mvtec_ad/bottle/test/broken_small/020.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/020.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/020.png",
+      "score": "3.71604323387146",
+      "error": null,
+      "inference_ms": 23.4005,
+      "decision_ms": 36.788167,
+      "read_ms": 0.157292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.792667,
+        "M2": 36.789292,
+        "M3": 36.789542,
+        "M4": 36.788167
+      },
+      "file_read_and_verify_ms": 0.402958
+    },
+    "mvtec_ad/bottle/test/broken_small/021.png": {
+      "product_id": "mvtec_ad/bottle/test/broken_small/021.png",
+      "category": "bottle",
+      "image_path": "bottle/test/broken_small/021.png",
+      "score": "3.4206249713897705",
+      "error": null,
+      "inference_ms": 25.472542,
+      "decision_ms": 37.905583,
+      "read_ms": 0.154708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.912291,
+        "M2": 37.906749,
+        "M3": 37.907499,
+        "M4": 37.905583
+      },
+      "file_read_and_verify_ms": 0.404625
+    },
+    "mvtec_ad/bottle/test/contamination/000.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/000.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/000.png",
+      "score": "2.9120306968688965",
+      "error": null,
+      "inference_ms": 33.837291,
+      "decision_ms": 46.10775,
+      "read_ms": 0.175875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.111458,
+        "M2": 46.108791,
+        "M3": 46.109333,
+        "M4": 46.10775
+      },
+      "file_read_and_verify_ms": 0.415917
+    },
+    "mvtec_ad/bottle/test/contamination/001.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/001.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/001.png",
+      "score": "2.4287500381469727",
+      "error": null,
+      "inference_ms": 31.907666,
+      "decision_ms": 38.904917,
+      "read_ms": 0.105583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.908833,
+        "M2": 38.905875,
+        "M3": 38.906167,
+        "M4": 38.904917
+      },
+      "file_read_and_verify_ms": 0.276708
+    },
+    "mvtec_ad/bottle/test/contamination/002.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/002.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/002.png",
+      "score": "3.0453553199768066",
+      "error": null,
+      "inference_ms": 31.566292,
+      "decision_ms": 38.724041,
+      "read_ms": 0.148083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.729583,
+        "M2": 38.725291,
+        "M3": 38.726166,
+        "M4": 38.724041
+      },
+      "file_read_and_verify_ms": 0.387375
+    },
+    "mvtec_ad/bottle/test/contamination/003.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/003.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/003.png",
+      "score": "1.9662235975265503",
+      "error": null,
+      "inference_ms": 24.0395,
+      "decision_ms": 36.915792,
+      "read_ms": 0.157917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.920791,
+        "M2": 36.91675,
+        "M3": 36.917834,
+        "M4": 36.915792
+      },
+      "file_read_and_verify_ms": 0.397583
+    },
+    "mvtec_ad/bottle/test/contamination/004.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/004.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/004.png",
+      "score": "2.1736955642700195",
+      "error": null,
+      "inference_ms": 25.491541,
+      "decision_ms": 37.717208,
+      "read_ms": 0.157959,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.722083,
+        "M2": 37.718333,
+        "M3": 37.7185,
+        "M4": 37.717208
+      },
+      "file_read_and_verify_ms": 0.396209
+    },
+    "mvtec_ad/bottle/test/contamination/005.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/005.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/005.png",
+      "score": "3.2900550365448",
+      "error": null,
+      "inference_ms": 22.560292,
+      "decision_ms": 32.884917,
+      "read_ms": 0.152292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.890667,
+        "M2": 32.88625,
+        "M3": 32.886667,
+        "M4": 32.884917
+      },
+      "file_read_and_verify_ms": 0.401334
+    },
+    "mvtec_ad/bottle/test/contamination/006.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/006.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/006.png",
+      "score": "2.8897194862365723",
+      "error": null,
+      "inference_ms": 24.329,
+      "decision_ms": 36.122875,
+      "read_ms": 0.151333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.127833,
+        "M2": 36.123791,
+        "M3": 36.124417,
+        "M4": 36.122875
+      },
+      "file_read_and_verify_ms": 0.400917
+    },
+    "mvtec_ad/bottle/test/contamination/007.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/007.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/007.png",
+      "score": "4.115771293640137",
+      "error": null,
+      "inference_ms": 23.472583,
+      "decision_ms": 36.6195,
+      "read_ms": 0.171625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.625958,
+        "M2": 36.620833,
+        "M3": 36.621583,
+        "M4": 36.6195
+      },
+      "file_read_and_verify_ms": 0.419167
+    },
+    "mvtec_ad/bottle/test/contamination/008.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/008.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/008.png",
+      "score": "2.998638868331909",
+      "error": null,
+      "inference_ms": 24.275,
+      "decision_ms": 34.652584,
+      "read_ms": 0.155875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.655959,
+        "M2": 34.653084,
+        "M3": 34.65375,
+        "M4": 34.652584
+      },
+      "file_read_and_verify_ms": 0.396542
+    },
+    "mvtec_ad/bottle/test/contamination/009.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/009.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/009.png",
+      "score": "2.9852874279022217",
+      "error": null,
+      "inference_ms": 19.783291,
+      "decision_ms": 30.184291,
+      "read_ms": 0.132709,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 30.187583,
+        "M2": 30.184917,
+        "M3": 30.185416,
+        "M4": 30.184291
+      },
+      "file_read_and_verify_ms": 0.370042
+    },
+    "mvtec_ad/bottle/test/contamination/010.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/010.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/010.png",
+      "score": "3.0662527084350586",
+      "error": null,
+      "inference_ms": 22.713458,
+      "decision_ms": 35.192625,
+      "read_ms": 0.136209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.198042,
+        "M2": 35.193917,
+        "M3": 35.194875,
+        "M4": 35.192625
+      },
+      "file_read_and_verify_ms": 0.38075
+    },
+    "mvtec_ad/bottle/test/contamination/011.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/011.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/011.png",
+      "score": "2.760944366455078",
+      "error": null,
+      "inference_ms": 22.314792,
+      "decision_ms": 32.847292,
+      "read_ms": 0.153,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.851792,
+        "M2": 32.848042,
+        "M3": 32.848167,
+        "M4": 32.847292
+      },
+      "file_read_and_verify_ms": 0.397875
+    },
+    "mvtec_ad/bottle/test/contamination/012.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/012.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/012.png",
+      "score": "2.2814319133758545",
+      "error": null,
+      "inference_ms": 24.265125,
+      "decision_ms": 37.39575,
+      "read_ms": 0.161417,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.40175,
+        "M2": 37.397083,
+        "M3": 37.397917,
+        "M4": 37.39575
+      },
+      "file_read_and_verify_ms": 0.40975
+    },
+    "mvtec_ad/bottle/test/contamination/013.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/013.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/013.png",
+      "score": "3.3655316829681396",
+      "error": null,
+      "inference_ms": 33.946458,
+      "decision_ms": 45.786667,
+      "read_ms": 0.155292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.792084,
+        "M2": 45.787792,
+        "M3": 45.788626,
+        "M4": 45.786667
+      },
+      "file_read_and_verify_ms": 0.400875
+    },
+    "mvtec_ad/bottle/test/contamination/014.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/014.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/014.png",
+      "score": "2.2481613159179688",
+      "error": null,
+      "inference_ms": 31.228208,
+      "decision_ms": 41.566334,
+      "read_ms": 0.156333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.571209,
+        "M2": 41.567501,
+        "M3": 41.568126,
+        "M4": 41.566334
+      },
+      "file_read_and_verify_ms": 0.430333
+    },
+    "mvtec_ad/bottle/test/contamination/015.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/015.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/015.png",
+      "score": "3.1917812824249268",
+      "error": null,
+      "inference_ms": 31.295542,
+      "decision_ms": 43.761583,
+      "read_ms": 0.155,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.764625,
+        "M2": 43.762416,
+        "M3": 43.762583,
+        "M4": 43.761583
+      },
+      "file_read_and_verify_ms": 0.398833
+    },
+    "mvtec_ad/bottle/test/contamination/016.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/016.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/016.png",
+      "score": "2.493121862411499",
+      "error": null,
+      "inference_ms": 26.078458,
+      "decision_ms": 33.084083,
+      "read_ms": 0.114708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.087749,
+        "M2": 33.085249,
+        "M3": 33.085124,
+        "M4": 33.084083
+      },
+      "file_read_and_verify_ms": 0.28825
+    },
+    "mvtec_ad/bottle/test/contamination/017.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/017.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/017.png",
+      "score": "3.891878128051758",
+      "error": null,
+      "inference_ms": 27.401083,
+      "decision_ms": 38.014584,
+      "read_ms": 0.13225,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.018625,
+        "M2": 38.025084,
+        "M3": 38.016667,
+        "M4": 38.014584
+      },
+      "file_read_and_verify_ms": 0.378083
+    },
+    "mvtec_ad/bottle/test/contamination/018.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/018.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/018.png",
+      "score": "3.6195106506347656",
+      "error": null,
+      "inference_ms": 26.117791,
+      "decision_ms": 38.445083,
+      "read_ms": 0.144666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.447916,
+        "M2": 38.445708,
+        "M3": 38.446125,
+        "M4": 38.445083
+      },
+      "file_read_and_verify_ms": 0.387041
+    },
+    "mvtec_ad/bottle/test/contamination/019.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/019.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/019.png",
+      "score": "2.2131621837615967",
+      "error": null,
+      "inference_ms": 26.130084,
+      "decision_ms": 38.3895,
+      "read_ms": 0.140917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.393208,
+        "M2": 38.39025,
+        "M3": 38.390624,
+        "M4": 38.3895
+      },
+      "file_read_and_verify_ms": 0.382375
+    },
+    "mvtec_ad/bottle/test/contamination/020.png": {
+      "product_id": "mvtec_ad/bottle/test/contamination/020.png",
+      "category": "bottle",
+      "image_path": "bottle/test/contamination/020.png",
+      "score": "2.383570909500122",
+      "error": null,
+      "inference_ms": 20.481167,
+      "decision_ms": 33.534666,
+      "read_ms": 0.153792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.539291,
+        "M2": 33.535791,
+        "M3": 33.536583,
+        "M4": 33.534666
+      },
+      "file_read_and_verify_ms": 0.396417
+    },
+    "mvtec_ad/bottle/test/good/000.png": {
+      "product_id": "mvtec_ad/bottle/test/good/000.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/000.png",
+      "score": "1.5148004293441772",
+      "error": null,
+      "inference_ms": 20.107459,
+      "decision_ms": 32.233417,
+      "read_ms": 0.147375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.237584,
+        "M2": 32.234209,
+        "M3": 32.234666,
+        "M4": 32.233417
+      },
+      "file_read_and_verify_ms": 0.387791
+    },
+    "mvtec_ad/bottle/test/good/001.png": {
+      "product_id": "mvtec_ad/bottle/test/good/001.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/001.png",
+      "score": "1.7631418704986572",
+      "error": null,
+      "inference_ms": 21.266041,
+      "decision_ms": 33.334709,
+      "read_ms": 0.153292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.339917,
+        "M2": 33.337417,
+        "M3": 33.336,
+        "M4": 33.334709
+      },
+      "file_read_and_verify_ms": 0.394
+    },
+    "mvtec_ad/bottle/test/good/002.png": {
+      "product_id": "mvtec_ad/bottle/test/good/002.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/002.png",
+      "score": "1.701267123222351",
+      "error": null,
+      "inference_ms": 23.828917,
+      "decision_ms": 36.818625,
+      "read_ms": 0.155542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.823125,
+        "M2": 36.819291,
+        "M3": 36.820083,
+        "M4": 36.818625
+      },
+      "file_read_and_verify_ms": 0.40125
+    },
+    "mvtec_ad/bottle/test/good/003.png": {
+      "product_id": "mvtec_ad/bottle/test/good/003.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/003.png",
+      "score": "1.4521198272705078",
+      "error": null,
+      "inference_ms": 32.042917,
+      "decision_ms": 44.23,
+      "read_ms": 0.145666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 44.2355,
+        "M2": 44.231,
+        "M3": 44.231667,
+        "M4": 44.23
+      },
+      "file_read_and_verify_ms": 0.3855
+    },
+    "mvtec_ad/bottle/test/good/004.png": {
+      "product_id": "mvtec_ad/bottle/test/good/004.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/004.png",
+      "score": "1.5103946924209595",
+      "error": null,
+      "inference_ms": 31.624667,
+      "decision_ms": 43.374041,
+      "read_ms": 0.151542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.377708,
+        "M2": 43.374666,
+        "M3": 43.375041,
+        "M4": 43.374041
+      },
+      "file_read_and_verify_ms": 0.391917
+    },
+    "mvtec_ad/bottle/test/good/005.png": {
+      "product_id": "mvtec_ad/bottle/test/good/005.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/005.png",
+      "score": "1.545308232307434",
+      "error": null,
+      "inference_ms": 30.779208,
+      "decision_ms": 42.27625,
+      "read_ms": 0.149458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.283042,
+        "M2": 42.277667,
+        "M3": 42.278334,
+        "M4": 42.27625
+      },
+      "file_read_and_verify_ms": 0.391666
+    },
+    "mvtec_ad/bottle/test/good/006.png": {
+      "product_id": "mvtec_ad/bottle/test/good/006.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/006.png",
+      "score": "1.6895253658294678",
+      "error": null,
+      "inference_ms": 25.18525,
+      "decision_ms": 36.79125,
+      "read_ms": 0.157625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.795166,
+        "M2": 36.792084,
+        "M3": 36.792209,
+        "M4": 36.79125
+      },
+      "file_read_and_verify_ms": 0.405541
+    },
+    "mvtec_ad/bottle/test/good/007.png": {
+      "product_id": "mvtec_ad/bottle/test/good/007.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/007.png",
+      "score": "1.5549806356430054",
+      "error": null,
+      "inference_ms": 38.442458,
+      "decision_ms": 45.525458,
+      "read_ms": 0.111833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.532333,
+        "M2": 45.526791,
+        "M3": 45.527375,
+        "M4": 45.525458
+      },
+      "file_read_and_verify_ms": 0.28375
+    },
+    "mvtec_ad/bottle/test/good/008.png": {
+      "product_id": "mvtec_ad/bottle/test/good/008.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/008.png",
+      "score": "1.4904340505599976",
+      "error": null,
+      "inference_ms": 29.62975,
+      "decision_ms": 41.493375,
+      "read_ms": 0.161541,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.4995,
+        "M2": 41.494583,
+        "M3": 41.494875,
+        "M4": 41.493375
+      },
+      "file_read_and_verify_ms": 0.404958
+    },
+    "mvtec_ad/bottle/test/good/009.png": {
+      "product_id": "mvtec_ad/bottle/test/good/009.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/009.png",
+      "score": "1.5117111206054688",
+      "error": null,
+      "inference_ms": 27.591458,
+      "decision_ms": 38.448417,
+      "read_ms": 0.152459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.452416,
+        "M2": 38.449291,
+        "M3": 38.449458,
+        "M4": 38.448417
+      },
+      "file_read_and_verify_ms": 0.393209
+    },
+    "mvtec_ad/bottle/test/good/010.png": {
+      "product_id": "mvtec_ad/bottle/test/good/010.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/010.png",
+      "score": "1.5265443325042725",
+      "error": null,
+      "inference_ms": 32.504,
+      "decision_ms": 44.523792,
+      "read_ms": 0.141666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 44.526833,
+        "M2": 44.525167,
+        "M3": 44.524916,
+        "M4": 44.523792
+      },
+      "file_read_and_verify_ms": 0.380375
+    },
+    "mvtec_ad/bottle/test/good/011.png": {
+      "product_id": "mvtec_ad/bottle/test/good/011.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/011.png",
+      "score": "1.5146493911743164",
+      "error": null,
+      "inference_ms": 31.070333,
+      "decision_ms": 37.972374,
+      "read_ms": 0.114333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.977791,
+        "M2": 37.973374,
+        "M3": 37.974208,
+        "M4": 37.972374
+      },
+      "file_read_and_verify_ms": 0.284167
+    },
+    "mvtec_ad/bottle/test/good/012.png": {
+      "product_id": "mvtec_ad/bottle/test/good/012.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/012.png",
+      "score": "1.5218755006790161",
+      "error": null,
+      "inference_ms": 22.904666,
+      "decision_ms": 33.963501,
+      "read_ms": 0.133875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.968167,
+        "M2": 33.96425,
+        "M3": 33.964959,
+        "M4": 33.963501
+      },
+      "file_read_and_verify_ms": 0.401208
+    },
+    "mvtec_ad/bottle/test/good/013.png": {
+      "product_id": "mvtec_ad/bottle/test/good/013.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/013.png",
+      "score": "1.4851624965667725",
+      "error": null,
+      "inference_ms": 25.926959,
+      "decision_ms": 38.055334,
+      "read_ms": 0.145292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.058667,
+        "M2": 38.056,
+        "M3": 38.056042,
+        "M4": 38.055334
+      },
+      "file_read_and_verify_ms": 0.391125
+    },
+    "mvtec_ad/bottle/test/good/014.png": {
+      "product_id": "mvtec_ad/bottle/test/good/014.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/014.png",
+      "score": "1.4943550825119019",
+      "error": null,
+      "inference_ms": 26.172084,
+      "decision_ms": 33.147709,
+      "read_ms": 0.110042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.150167,
+        "M2": 33.148375,
+        "M3": 33.148667,
+        "M4": 33.147709
+      },
+      "file_read_and_verify_ms": 0.281875
+    },
+    "mvtec_ad/bottle/test/good/015.png": {
+      "product_id": "mvtec_ad/bottle/test/good/015.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/015.png",
+      "score": "1.8271721601486206",
+      "error": null,
+      "inference_ms": 18.669375,
+      "decision_ms": 28.668125,
+      "read_ms": 0.125417,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 28.671459,
+        "M2": 28.670167,
+        "M3": 28.669292,
+        "M4": 28.668125
+      },
+      "file_read_and_verify_ms": 0.365958
+    },
+    "mvtec_ad/bottle/test/good/016.png": {
+      "product_id": "mvtec_ad/bottle/test/good/016.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/016.png",
+      "score": "1.6372605562210083",
+      "error": null,
+      "inference_ms": 22.208334,
+      "decision_ms": 33.332001,
+      "read_ms": 0.132458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.336208,
+        "M2": 33.333125,
+        "M3": 33.332876,
+        "M4": 33.332001
+      },
+      "file_read_and_verify_ms": 0.372458
+    },
+    "mvtec_ad/bottle/test/good/017.png": {
+      "product_id": "mvtec_ad/bottle/test/good/017.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/017.png",
+      "score": "1.5295811891555786",
+      "error": null,
+      "inference_ms": 18.504709,
+      "decision_ms": 29.326,
+      "read_ms": 0.142166,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.329208,
+        "M2": 29.326791,
+        "M3": 29.326957,
+        "M4": 29.326
+      },
+      "file_read_and_verify_ms": 0.38375
+    },
+    "mvtec_ad/bottle/test/good/018.png": {
+      "product_id": "mvtec_ad/bottle/test/good/018.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/018.png",
+      "score": "1.6062313318252563",
+      "error": null,
+      "inference_ms": 27.19325,
+      "decision_ms": 39.216375,
+      "read_ms": 0.127125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.220042,
+        "M2": 39.217042,
+        "M3": 39.217292,
+        "M4": 39.216375
+      },
+      "file_read_and_verify_ms": 0.365834
+    },
+    "mvtec_ad/bottle/test/good/019.png": {
+      "product_id": "mvtec_ad/bottle/test/good/019.png",
+      "category": "bottle",
+      "image_path": "bottle/test/good/019.png",
+      "score": "1.5457439422607422",
+      "error": null,
+      "inference_ms": 24.067541,
+      "decision_ms": 35.070625,
+      "read_ms": 0.133208,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.074667,
+        "M2": 35.071376,
+        "M3": 35.071958,
+        "M4": 35.070625
+      },
+      "file_read_and_verify_ms": 0.369875
+    },
+    "mvtec_ad/hazelnut/test/crack/000.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/000.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/000.png",
+      "score": "3.34433913230896",
+      "error": null,
+      "inference_ms": 27.746375,
+      "decision_ms": 46.959834,
+      "read_ms": 0.204459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.965208,
+        "M2": 46.960834,
+        "M3": 46.960917,
+        "M4": 46.959834
+      },
+      "file_read_and_verify_ms": 0.77075
+    },
+    "mvtec_ad/hazelnut/test/crack/001.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/001.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/001.png",
+      "score": "3.1798017024993896",
+      "error": null,
+      "inference_ms": 34.578916,
+      "decision_ms": 51.913875,
+      "read_ms": 0.206209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 51.919208,
+        "M2": 51.915083,
+        "M3": 51.915833,
+        "M4": 51.913875
+      },
+      "file_read_and_verify_ms": 0.771292
+    },
+    "mvtec_ad/hazelnut/test/crack/002.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/002.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/002.png",
+      "score": "3.1019535064697266",
+      "error": null,
+      "inference_ms": 32.8105,
+      "decision_ms": 45.662375,
+      "read_ms": 0.203042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.66675,
+        "M2": 45.672958,
+        "M3": 45.664,
+        "M4": 45.662375
+      },
+      "file_read_and_verify_ms": 0.769375
+    },
+    "mvtec_ad/hazelnut/test/crack/003.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/003.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/003.png",
+      "score": "2.957304000854492",
+      "error": null,
+      "inference_ms": 31.460625,
+      "decision_ms": 50.328167,
+      "read_ms": 0.2065,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 50.334083,
+        "M2": 50.329417,
+        "M3": 50.330083,
+        "M4": 50.328167
+      },
+      "file_read_and_verify_ms": 0.760375
+    },
+    "mvtec_ad/hazelnut/test/crack/004.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/004.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/004.png",
+      "score": "3.324979305267334",
+      "error": null,
+      "inference_ms": 23.328416,
+      "decision_ms": 40.279083,
+      "read_ms": 0.204916,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.285374,
+        "M2": 40.280916,
+        "M3": 40.280666,
+        "M4": 40.279083
+      },
+      "file_read_and_verify_ms": 0.763958
+    },
+    "mvtec_ad/hazelnut/test/crack/005.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/005.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/005.png",
+      "score": "2.956418037414551",
+      "error": null,
+      "inference_ms": 20.12125,
+      "decision_ms": 39.328666,
+      "read_ms": 0.215625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.333333,
+        "M2": 39.329875,
+        "M3": 39.330167,
+        "M4": 39.328666
+      },
+      "file_read_and_verify_ms": 0.760792
+    },
+    "mvtec_ad/hazelnut/test/crack/006.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/006.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/006.png",
+      "score": "2.9758236408233643",
+      "error": null,
+      "inference_ms": 21.202792,
+      "decision_ms": 36.008417,
+      "read_ms": 0.205167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.014833,
+        "M2": 36.010542,
+        "M3": 36.010251,
+        "M4": 36.008417
+      },
+      "file_read_and_verify_ms": 0.763375
+    },
+    "mvtec_ad/hazelnut/test/crack/007.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/007.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/007.png",
+      "score": "2.893677234649658",
+      "error": null,
+      "inference_ms": 34.30625,
+      "decision_ms": 49.59575,
+      "read_ms": 0.212334,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.602208,
+        "M2": 49.597208,
+        "M3": 49.597666,
+        "M4": 49.59575
+      },
+      "file_read_and_verify_ms": 0.836834
+    },
+    "mvtec_ad/hazelnut/test/crack/008.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/008.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/008.png",
+      "score": "3.261409282684326",
+      "error": null,
+      "inference_ms": 37.586958,
+      "decision_ms": 52.651917,
+      "read_ms": 0.212583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 52.655709,
+        "M2": 52.652876,
+        "M3": 52.653125,
+        "M4": 52.651917
+      },
+      "file_read_and_verify_ms": 0.775625
+    },
+    "mvtec_ad/hazelnut/test/crack/009.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/009.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/009.png",
+      "score": "3.3056085109710693",
+      "error": null,
+      "inference_ms": 21.8635,
+      "decision_ms": 37.330333,
+      "read_ms": 0.154792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.335875,
+        "M2": 37.331625,
+        "M3": 37.331999,
+        "M4": 37.330333
+      },
+      "file_read_and_verify_ms": 0.554792
+    },
+    "mvtec_ad/hazelnut/test/crack/010.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/010.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/010.png",
+      "score": "2.979283332824707",
+      "error": null,
+      "inference_ms": 28.005959,
+      "decision_ms": 46.010375,
+      "read_ms": 0.210791,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.016166,
+        "M2": 46.011375,
+        "M3": 46.012042,
+        "M4": 46.010375
+      },
+      "file_read_and_verify_ms": 0.798416
+    },
+    "mvtec_ad/hazelnut/test/crack/011.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/011.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/011.png",
+      "score": "3.1748340129852295",
+      "error": null,
+      "inference_ms": 22.434958,
+      "decision_ms": 39.836333,
+      "read_ms": 0.21575,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.842,
+        "M2": 39.8375,
+        "M3": 39.83775,
+        "M4": 39.836333
+      },
+      "file_read_and_verify_ms": 0.789333
+    },
+    "mvtec_ad/hazelnut/test/crack/012.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/012.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/012.png",
+      "score": "2.904906988143921",
+      "error": null,
+      "inference_ms": 33.94575,
+      "decision_ms": 50.93275,
+      "read_ms": 0.203666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 50.937499,
+        "M2": 50.933875,
+        "M3": 50.934292,
+        "M4": 50.93275
+      },
+      "file_read_and_verify_ms": 0.756708
+    },
+    "mvtec_ad/hazelnut/test/crack/013.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/013.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/013.png",
+      "score": "2.9107911586761475",
+      "error": null,
+      "inference_ms": 34.524792,
+      "decision_ms": 52.715084,
+      "read_ms": 0.204917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 52.718084,
+        "M2": 52.715792,
+        "M3": 52.716125,
+        "M4": 52.715084
+      },
+      "file_read_and_verify_ms": 0.780208
+    },
+    "mvtec_ad/hazelnut/test/crack/014.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/014.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/014.png",
+      "score": "3.1542317867279053",
+      "error": null,
+      "inference_ms": 31.552625,
+      "decision_ms": 47.510709,
+      "read_ms": 0.149125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.514959,
+        "M2": 47.511542,
+        "M3": 47.512168,
+        "M4": 47.510709
+      },
+      "file_read_and_verify_ms": 0.536625
+    },
+    "mvtec_ad/hazelnut/test/crack/015.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/015.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/015.png",
+      "score": "3.1564509868621826",
+      "error": null,
+      "inference_ms": 24.01975,
+      "decision_ms": 37.967459,
+      "read_ms": 1.11025,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.972666,
+        "M2": 37.968708,
+        "M3": 37.968833,
+        "M4": 37.967459
+      },
+      "file_read_and_verify_ms": 1.521958
+    },
+    "mvtec_ad/hazelnut/test/crack/016.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/016.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/016.png",
+      "score": "2.631774425506592",
+      "error": null,
+      "inference_ms": 19.248959,
+      "decision_ms": 34.403416,
+      "read_ms": 0.201792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.408417,
+        "M2": 34.404458,
+        "M3": 34.404791,
+        "M4": 34.403416
+      },
+      "file_read_and_verify_ms": 0.757042
+    },
+    "mvtec_ad/hazelnut/test/crack/017.png": {
+      "product_id": "mvtec_ad/hazelnut/test/crack/017.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/crack/017.png",
+      "score": "3.2135274410247803",
+      "error": null,
+      "inference_ms": 28.617458,
+      "decision_ms": 49.556459,
+      "read_ms": 0.202625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.561084,
+        "M2": 49.557417,
+        "M3": 49.558042,
+        "M4": 49.556459
+      },
+      "file_read_and_verify_ms": 0.758917
+    },
+    "mvtec_ad/hazelnut/test/cut/000.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/000.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/000.png",
+      "score": "3.1237189769744873",
+      "error": null,
+      "inference_ms": 28.31625,
+      "decision_ms": 43.451125,
+      "read_ms": 0.202375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.456042,
+        "M2": 43.451959,
+        "M3": 43.452792,
+        "M4": 43.451125
+      },
+      "file_read_and_verify_ms": 0.767583
+    },
+    "mvtec_ad/hazelnut/test/cut/001.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/001.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/001.png",
+      "score": "2.7768914699554443",
+      "error": null,
+      "inference_ms": 33.970167,
+      "decision_ms": 49.155458,
+      "read_ms": 0.200333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.160249,
+        "M2": 49.156708,
+        "M3": 49.156916,
+        "M4": 49.155458
+      },
+      "file_read_and_verify_ms": 0.758958
+    },
+    "mvtec_ad/hazelnut/test/cut/002.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/002.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/002.png",
+      "score": "2.983316659927368",
+      "error": null,
+      "inference_ms": 29.725958,
+      "decision_ms": 48.739458,
+      "read_ms": 0.201792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 48.742707,
+        "M2": 48.740374,
+        "M3": 48.740416,
+        "M4": 48.739458
+      },
+      "file_read_and_verify_ms": 0.761834
+    },
+    "mvtec_ad/hazelnut/test/cut/003.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/003.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/003.png",
+      "score": "3.2167704105377197",
+      "error": null,
+      "inference_ms": 28.431667,
+      "decision_ms": 43.980292,
+      "read_ms": 0.137875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.982458,
+        "M2": 43.981042,
+        "M3": 43.981416,
+        "M4": 43.980292
+      },
+      "file_read_and_verify_ms": 0.523167
+    },
+    "mvtec_ad/hazelnut/test/cut/004.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/004.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/004.png",
+      "score": "3.1807854175567627",
+      "error": null,
+      "inference_ms": 32.0595,
+      "decision_ms": 46.813166,
+      "read_ms": 0.14325,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.818833,
+        "M2": 46.814167,
+        "M3": 46.814917,
+        "M4": 46.813166
+      },
+      "file_read_and_verify_ms": 0.528958
+    },
+    "mvtec_ad/hazelnut/test/cut/005.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/005.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/005.png",
+      "score": "2.929295539855957",
+      "error": null,
+      "inference_ms": 30.491542,
+      "decision_ms": 46.975083,
+      "read_ms": 0.208791,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.979959,
+        "M2": 46.976167,
+        "M3": 46.976584,
+        "M4": 46.975083
+      },
+      "file_read_and_verify_ms": 0.760416
+    },
+    "mvtec_ad/hazelnut/test/cut/006.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/006.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/006.png",
+      "score": "2.6383659839630127",
+      "error": null,
+      "inference_ms": 29.754583,
+      "decision_ms": 47.837542,
+      "read_ms": 0.201334,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.842167,
+        "M2": 47.838584,
+        "M3": 47.839042,
+        "M4": 47.837542
+      },
+      "file_read_and_verify_ms": 0.753792
+    },
+    "mvtec_ad/hazelnut/test/cut/007.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/007.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/007.png",
+      "score": "3.0821428298950195",
+      "error": null,
+      "inference_ms": 29.789958,
+      "decision_ms": 48.918083,
+      "read_ms": 0.183,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 48.924542,
+        "M2": 48.919208,
+        "M3": 48.919208,
+        "M4": 48.918083
+      },
+      "file_read_and_verify_ms": 0.732459
+    },
+    "mvtec_ad/hazelnut/test/cut/008.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/008.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/008.png",
+      "score": "3.079319477081299",
+      "error": null,
+      "inference_ms": 23.359875,
+      "decision_ms": 39.911167,
+      "read_ms": 0.19675,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.915126,
+        "M2": 39.912209,
+        "M3": 39.912542,
+        "M4": 39.911167
+      },
+      "file_read_and_verify_ms": 0.756583
+    },
+    "mvtec_ad/hazelnut/test/cut/009.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/009.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/009.png",
+      "score": "2.8248424530029297",
+      "error": null,
+      "inference_ms": 20.891,
+      "decision_ms": 40.402001,
+      "read_ms": 0.197875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.406584,
+        "M2": 40.403292,
+        "M3": 40.403459,
+        "M4": 40.402001
+      },
+      "file_read_and_verify_ms": 0.75375
+    },
+    "mvtec_ad/hazelnut/test/cut/010.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/010.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/010.png",
+      "score": "3.3290669918060303",
+      "error": null,
+      "inference_ms": 27.447125,
+      "decision_ms": 46.284208,
+      "read_ms": 0.202208,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.289167,
+        "M2": 46.285167,
+        "M3": 46.285709,
+        "M4": 46.284208
+      },
+      "file_read_and_verify_ms": 0.757208
+    },
+    "mvtec_ad/hazelnut/test/cut/011.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/011.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/011.png",
+      "score": "3.317155599594116",
+      "error": null,
+      "inference_ms": 25.119708,
+      "decision_ms": 45.793541,
+      "read_ms": 0.203917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.797916,
+        "M2": 45.79475,
+        "M3": 45.794666,
+        "M4": 45.793541
+      },
+      "file_read_and_verify_ms": 0.753417
+    },
+    "mvtec_ad/hazelnut/test/cut/012.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/012.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/012.png",
+      "score": "3.109537363052368",
+      "error": null,
+      "inference_ms": 23.254834,
+      "decision_ms": 43.410625,
+      "read_ms": 0.195667,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.415541,
+        "M2": 43.411708,
+        "M3": 43.412125,
+        "M4": 43.410625
+      },
+      "file_read_and_verify_ms": 0.751167
+    },
+    "mvtec_ad/hazelnut/test/cut/013.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/013.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/013.png",
+      "score": "3.211717367172241",
+      "error": null,
+      "inference_ms": 30.510833,
+      "decision_ms": 50.148416,
+      "read_ms": 0.204666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 50.153167,
+        "M2": 50.1495,
+        "M3": 50.149875,
+        "M4": 50.148416
+      },
+      "file_read_and_verify_ms": 0.750458
+    },
+    "mvtec_ad/hazelnut/test/cut/014.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/014.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/014.png",
+      "score": "2.717782497406006",
+      "error": null,
+      "inference_ms": 24.665042,
+      "decision_ms": 41.301292,
+      "read_ms": 0.206917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.305749,
+        "M2": 41.302167,
+        "M3": 41.302583,
+        "M4": 41.301292
+      },
+      "file_read_and_verify_ms": 0.757917
+    },
+    "mvtec_ad/hazelnut/test/cut/015.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/015.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/015.png",
+      "score": "2.9291298389434814",
+      "error": null,
+      "inference_ms": 25.89125,
+      "decision_ms": 45.556333,
+      "read_ms": 0.193083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.559833,
+        "M2": 45.556958,
+        "M3": 45.557333,
+        "M4": 45.556333
+      },
+      "file_read_and_verify_ms": 0.744042
+    },
+    "mvtec_ad/hazelnut/test/cut/016.png": {
+      "product_id": "mvtec_ad/hazelnut/test/cut/016.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/cut/016.png",
+      "score": "2.8905069828033447",
+      "error": null,
+      "inference_ms": 23.681125,
+      "decision_ms": 39.096375,
+      "read_ms": 0.144459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.099791,
+        "M2": 39.097166,
+        "M3": 39.097583,
+        "M4": 39.096375
+      },
+      "file_read_and_verify_ms": 0.531834
+    },
+    "mvtec_ad/hazelnut/test/good/000.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/000.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/000.png",
+      "score": "2.4348559379577637",
+      "error": null,
+      "inference_ms": 19.044416,
+      "decision_ms": 36.864667,
+      "read_ms": 0.171375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.86925,
+        "M2": 36.865833,
+        "M3": 36.866292,
+        "M4": 36.864667
+      },
+      "file_read_and_verify_ms": 0.726916
+    },
+    "mvtec_ad/hazelnut/test/good/001.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/001.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/001.png",
+      "score": "2.392864227294922",
+      "error": null,
+      "inference_ms": 20.3245,
+      "decision_ms": 36.825042,
+      "read_ms": 0.195708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.830375,
+        "M2": 36.826083,
+        "M3": 36.826541,
+        "M4": 36.825042
+      },
+      "file_read_and_verify_ms": 0.74625
+    },
+    "mvtec_ad/hazelnut/test/good/002.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/002.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/002.png",
+      "score": "2.373126745223999",
+      "error": null,
+      "inference_ms": 27.522,
+      "decision_ms": 48.014916,
+      "read_ms": 0.218667,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 48.020541,
+        "M2": 48.016,
+        "M3": 48.016417,
+        "M4": 48.014916
+      },
+      "file_read_and_verify_ms": 0.776209
+    },
+    "mvtec_ad/hazelnut/test/good/003.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/003.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/003.png",
+      "score": "2.4247565269470215",
+      "error": null,
+      "inference_ms": 25.743375,
+      "decision_ms": 43.018417,
+      "read_ms": 0.211041,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.023,
+        "M2": 43.019333,
+        "M3": 43.019667,
+        "M4": 43.018417
+      },
+      "file_read_and_verify_ms": 0.761458
+    },
+    "mvtec_ad/hazelnut/test/good/004.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/004.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/004.png",
+      "score": "2.321458101272583",
+      "error": null,
+      "inference_ms": 23.11475,
+      "decision_ms": 37.939209,
+      "read_ms": 0.213125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.943792,
+        "M2": 37.939959,
+        "M3": 37.940626,
+        "M4": 37.939209
+      },
+      "file_read_and_verify_ms": 0.768541
+    },
+    "mvtec_ad/hazelnut/test/good/005.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/005.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/005.png",
+      "score": "2.4617061614990234",
+      "error": null,
+      "inference_ms": 31.551,
+      "decision_ms": 52.647959,
+      "read_ms": 0.213875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 52.650918,
+        "M2": 52.648668,
+        "M3": 52.649293,
+        "M4": 52.647959
+      },
+      "file_read_and_verify_ms": 0.771041
+    },
+    "mvtec_ad/hazelnut/test/good/006.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/006.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/006.png",
+      "score": "2.3630080223083496",
+      "error": null,
+      "inference_ms": 30.047708,
+      "decision_ms": 43.852751,
+      "read_ms": 0.140042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.858292,
+        "M2": 43.853792,
+        "M3": 43.854251,
+        "M4": 43.852751
+      },
+      "file_read_and_verify_ms": 0.524125
+    },
+    "mvtec_ad/hazelnut/test/good/007.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/007.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/007.png",
+      "score": "2.3892674446105957",
+      "error": null,
+      "inference_ms": 26.111541,
+      "decision_ms": 45.966791,
+      "read_ms": 0.202917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.971833,
+        "M2": 45.96775,
+        "M3": 45.96825,
+        "M4": 45.966791
+      },
+      "file_read_and_verify_ms": 0.755042
+    },
+    "mvtec_ad/hazelnut/test/good/008.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/008.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/008.png",
+      "score": "2.369217872619629",
+      "error": null,
+      "inference_ms": 21.542666,
+      "decision_ms": 41.371292,
+      "read_ms": 0.200375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.376875,
+        "M2": 41.372583,
+        "M3": 41.372917,
+        "M4": 41.371292
+      },
+      "file_read_and_verify_ms": 0.748708
+    },
+    "mvtec_ad/hazelnut/test/good/009.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/009.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/009.png",
+      "score": "2.423064708709717",
+      "error": null,
+      "inference_ms": 23.744834,
+      "decision_ms": 41.611375,
+      "read_ms": 0.202125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.616959,
+        "M2": 41.612334,
+        "M3": 41.613208,
+        "M4": 41.611375
+      },
+      "file_read_and_verify_ms": 0.75
+    },
+    "mvtec_ad/hazelnut/test/good/010.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/010.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/010.png",
+      "score": "2.3563499450683594",
+      "error": null,
+      "inference_ms": 31.878042,
+      "decision_ms": 50.8935,
+      "read_ms": 0.200209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 50.898874,
+        "M2": 50.894708,
+        "M3": 50.895,
+        "M4": 50.8935
+      },
+      "file_read_and_verify_ms": 0.760584
+    },
+    "mvtec_ad/hazelnut/test/good/011.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/011.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/011.png",
+      "score": "2.410546064376831",
+      "error": null,
+      "inference_ms": 30.333959,
+      "decision_ms": 45.830375,
+      "read_ms": 0.20625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.834083,
+        "M2": 45.831292,
+        "M3": 45.831291,
+        "M4": 45.830375
+      },
+      "file_read_and_verify_ms": 0.807667
+    },
+    "mvtec_ad/hazelnut/test/good/012.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/012.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/012.png",
+      "score": "2.364739179611206",
+      "error": null,
+      "inference_ms": 31.972875,
+      "decision_ms": 49.831709,
+      "read_ms": 0.194458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.837584,
+        "M2": 49.832792,
+        "M3": 49.833209,
+        "M4": 49.831709
+      },
+      "file_read_and_verify_ms": 0.739916
+    },
+    "mvtec_ad/hazelnut/test/good/013.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/013.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/013.png",
+      "score": "2.4428563117980957",
+      "error": null,
+      "inference_ms": 24.166667,
+      "decision_ms": 45.017749,
+      "read_ms": 0.208333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.024499,
+        "M2": 45.019208,
+        "M3": 45.019375,
+        "M4": 45.017749
+      },
+      "file_read_and_verify_ms": 0.759125
+    },
+    "mvtec_ad/hazelnut/test/good/014.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/014.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/014.png",
+      "score": "2.379436492919922",
+      "error": null,
+      "inference_ms": 22.939417,
+      "decision_ms": 38.9805,
+      "read_ms": 0.204708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.984875,
+        "M2": 38.981416,
+        "M3": 38.981958,
+        "M4": 38.9805
+      },
+      "file_read_and_verify_ms": 0.75775
+    },
+    "mvtec_ad/hazelnut/test/good/015.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/015.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/015.png",
+      "score": "2.276740312576294",
+      "error": null,
+      "inference_ms": 29.613958,
+      "decision_ms": 54.920417,
+      "read_ms": 0.2005,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 54.92575,
+        "M2": 54.921875,
+        "M3": 54.921959,
+        "M4": 54.920417
+      },
+      "file_read_and_verify_ms": 0.751542
+    },
+    "mvtec_ad/hazelnut/test/good/016.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/016.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/016.png",
+      "score": "2.4123971462249756",
+      "error": null,
+      "inference_ms": 29.835458,
+      "decision_ms": 49.363958,
+      "read_ms": 0.220167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.366541,
+        "M2": 49.365209,
+        "M3": 49.365041,
+        "M4": 49.363958
+      },
+      "file_read_and_verify_ms": 0.771292
+    },
+    "mvtec_ad/hazelnut/test/good/017.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/017.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/017.png",
+      "score": "2.3469436168670654",
+      "error": null,
+      "inference_ms": 31.016042,
+      "decision_ms": 45.821042,
+      "read_ms": 0.129917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.824875,
+        "M2": 45.821709,
+        "M3": 45.822084,
+        "M4": 45.821042
+      },
+      "file_read_and_verify_ms": 0.509583
+    },
+    "mvtec_ad/hazelnut/test/good/018.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/018.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/018.png",
+      "score": "2.6093063354492188",
+      "error": null,
+      "inference_ms": 28.321375,
+      "decision_ms": 46.451749,
+      "read_ms": 0.1745,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.455624,
+        "M2": 46.453499,
+        "M3": 46.453166,
+        "M4": 46.451749
+      },
+      "file_read_and_verify_ms": 0.731125
+    },
+    "mvtec_ad/hazelnut/test/good/019.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/019.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/019.png",
+      "score": "2.4682610034942627",
+      "error": null,
+      "inference_ms": 31.591959,
+      "decision_ms": 46.5755,
+      "read_ms": 0.194542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.582125,
+        "M2": 46.576542,
+        "M3": 46.577209,
+        "M4": 46.5755
+      },
+      "file_read_and_verify_ms": 0.746167
+    },
+    "mvtec_ad/hazelnut/test/good/020.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/020.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/020.png",
+      "score": "2.481133460998535",
+      "error": null,
+      "inference_ms": 31.94225,
+      "decision_ms": 48.041834,
+      "read_ms": 0.199958,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 48.047375,
+        "M2": 48.042708,
+        "M3": 48.043292,
+        "M4": 48.041834
+      },
+      "file_read_and_verify_ms": 0.75025
+    },
+    "mvtec_ad/hazelnut/test/good/021.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/021.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/021.png",
+      "score": "2.4966137409210205",
+      "error": null,
+      "inference_ms": 20.889667,
+      "decision_ms": 40.984791,
+      "read_ms": 0.193292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.988291,
+        "M2": 40.985375,
+        "M3": 40.985708,
+        "M4": 40.984791
+      },
+      "file_read_and_verify_ms": 0.742459
+    },
+    "mvtec_ad/hazelnut/test/good/022.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/022.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/022.png",
+      "score": "2.4539124965667725",
+      "error": null,
+      "inference_ms": 29.985584,
+      "decision_ms": 45.073541,
+      "read_ms": 0.157,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.077541,
+        "M2": 45.074208,
+        "M3": 45.075041,
+        "M4": 45.073541
+      },
+      "file_read_and_verify_ms": 0.545042
+    },
+    "mvtec_ad/hazelnut/test/good/023.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/023.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/023.png",
+      "score": "2.3453209400177",
+      "error": null,
+      "inference_ms": 22.327209,
+      "decision_ms": 41.240292,
+      "read_ms": 0.180292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.244126,
+        "M2": 41.241375,
+        "M3": 41.241667,
+        "M4": 41.240292
+      },
+      "file_read_and_verify_ms": 0.731417
+    },
+    "mvtec_ad/hazelnut/test/good/024.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/024.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/024.png",
+      "score": "2.5616133213043213",
+      "error": null,
+      "inference_ms": 18.51025,
+      "decision_ms": 34.3835,
+      "read_ms": 0.18775,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.387416,
+        "M2": 34.384291,
+        "M3": 34.384458,
+        "M4": 34.3835
+      },
+      "file_read_and_verify_ms": 0.737583
+    },
+    "mvtec_ad/hazelnut/test/good/025.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/025.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/025.png",
+      "score": "2.354133129119873",
+      "error": null,
+      "inference_ms": 19.475166,
+      "decision_ms": 36.187374,
+      "read_ms": 0.191875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.192083,
+        "M2": 36.188083,
+        "M3": 36.188375,
+        "M4": 36.187374
+      },
+      "file_read_and_verify_ms": 0.743917
+    },
+    "mvtec_ad/hazelnut/test/good/026.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/026.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/026.png",
+      "score": "2.3228917121887207",
+      "error": null,
+      "inference_ms": 24.574334,
+      "decision_ms": 45.416374,
+      "read_ms": 0.196291,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.420457,
+        "M2": 45.417082,
+        "M3": 45.417791,
+        "M4": 45.416374
+      },
+      "file_read_and_verify_ms": 0.7495
+    },
+    "mvtec_ad/hazelnut/test/good/027.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/027.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/027.png",
+      "score": "2.3550326824188232",
+      "error": null,
+      "inference_ms": 33.8585,
+      "decision_ms": 49.212917,
+      "read_ms": 0.20025,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.216584,
+        "M2": 49.21375,
+        "M3": 49.214,
+        "M4": 49.212917
+      },
+      "file_read_and_verify_ms": 0.750833
+    },
+    "mvtec_ad/hazelnut/test/good/028.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/028.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/028.png",
+      "score": "2.4315009117126465",
+      "error": null,
+      "inference_ms": 36.083917,
+      "decision_ms": 52.180666,
+      "read_ms": 0.153875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 52.185959,
+        "M2": 52.181625,
+        "M3": 52.181916,
+        "M4": 52.180666
+      },
+      "file_read_and_verify_ms": 0.549
+    },
+    "mvtec_ad/hazelnut/test/good/029.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/029.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/029.png",
+      "score": "2.472092390060425",
+      "error": null,
+      "inference_ms": 30.343833,
+      "decision_ms": 47.8495,
+      "read_ms": 0.19175,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.851666,
+        "M2": 47.850042,
+        "M3": 47.850625,
+        "M4": 47.8495
+      },
+      "file_read_and_verify_ms": 0.742542
+    },
+    "mvtec_ad/hazelnut/test/good/030.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/030.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/030.png",
+      "score": "2.3106963634490967",
+      "error": null,
+      "inference_ms": 28.53075,
+      "decision_ms": 44.008999,
+      "read_ms": 0.128667,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 44.013708,
+        "M2": 44.009874,
+        "M3": 44.010332,
+        "M4": 44.008999
+      },
+      "file_read_and_verify_ms": 0.513209
+    },
+    "mvtec_ad/hazelnut/test/good/031.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/031.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/031.png",
+      "score": "2.3931632041931152",
+      "error": null,
+      "inference_ms": 25.596542,
+      "decision_ms": 45.364583,
+      "read_ms": 0.180166,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.368041,
+        "M2": 45.365541,
+        "M3": 45.365666,
+        "M4": 45.364583
+      },
+      "file_read_and_verify_ms": 0.723708
+    },
+    "mvtec_ad/hazelnut/test/good/032.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/032.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/032.png",
+      "score": "2.5407848358154297",
+      "error": null,
+      "inference_ms": 33.767542,
+      "decision_ms": 49.750542,
+      "read_ms": 0.150333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.755708,
+        "M2": 49.751542,
+        "M3": 49.752166,
+        "M4": 49.750542
+      },
+      "file_read_and_verify_ms": 0.540292
+    },
+    "mvtec_ad/hazelnut/test/good/033.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/033.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/033.png",
+      "score": "2.331111431121826",
+      "error": null,
+      "inference_ms": 22.3605,
+      "decision_ms": 38.682584,
+      "read_ms": 0.189333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.687167,
+        "M2": 38.683625,
+        "M3": 38.684042,
+        "M4": 38.682584
+      },
+      "file_read_and_verify_ms": 0.734333
+    },
+    "mvtec_ad/hazelnut/test/good/034.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/034.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/034.png",
+      "score": "2.3838605880737305",
+      "error": null,
+      "inference_ms": 29.529042,
+      "decision_ms": 48.652333,
+      "read_ms": 0.198375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 48.656333,
+        "M2": 48.653291,
+        "M3": 48.653542,
+        "M4": 48.652333
+      },
+      "file_read_and_verify_ms": 0.743042
+    },
+    "mvtec_ad/hazelnut/test/good/035.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/035.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/035.png",
+      "score": "2.3327689170837402",
+      "error": null,
+      "inference_ms": 19.918625,
+      "decision_ms": 35.847958,
+      "read_ms": 0.184833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.852,
+        "M2": 35.848833,
+        "M3": 35.849334,
+        "M4": 35.847958
+      },
+      "file_read_and_verify_ms": 0.728958
+    },
+    "mvtec_ad/hazelnut/test/good/036.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/036.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/036.png",
+      "score": "2.5657498836517334",
+      "error": null,
+      "inference_ms": 22.31325,
+      "decision_ms": 42.862459,
+      "read_ms": 0.197375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.866751,
+        "M2": 42.863459,
+        "M3": 42.863751,
+        "M4": 42.862459
+      },
+      "file_read_and_verify_ms": 0.756125
+    },
+    "mvtec_ad/hazelnut/test/good/037.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/037.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/037.png",
+      "score": "2.5025477409362793",
+      "error": null,
+      "inference_ms": 30.290458,
+      "decision_ms": 51.32625,
+      "read_ms": 0.202,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 51.333542,
+        "M2": 51.327875,
+        "M3": 51.32825,
+        "M4": 51.32625
+      },
+      "file_read_and_verify_ms": 0.750709
+    },
+    "mvtec_ad/hazelnut/test/good/038.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/038.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/038.png",
+      "score": "2.4626119136810303",
+      "error": null,
+      "inference_ms": 29.727708,
+      "decision_ms": 47.145208,
+      "read_ms": 0.624459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.151876,
+        "M2": 47.146417,
+        "M3": 47.147,
+        "M4": 47.145208
+      },
+      "file_read_and_verify_ms": 1.010667
+    },
+    "mvtec_ad/hazelnut/test/good/039.png": {
+      "product_id": "mvtec_ad/hazelnut/test/good/039.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/good/039.png",
+      "score": "2.476900100708008",
+      "error": null,
+      "inference_ms": 25.575708,
+      "decision_ms": 40.154542,
+      "read_ms": 0.210917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.160125,
+        "M2": 40.15575,
+        "M3": 40.156584,
+        "M4": 40.154542
+      },
+      "file_read_and_verify_ms": 0.766208
+    },
+    "mvtec_ad/hazelnut/test/hole/000.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/000.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/000.png",
+      "score": "3.4888086318969727",
+      "error": null,
+      "inference_ms": 34.338958,
+      "decision_ms": 53.967583,
+      "read_ms": 0.207625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 53.973209,
+        "M2": 53.968542,
+        "M3": 53.969209,
+        "M4": 53.967583
+      },
+      "file_read_and_verify_ms": 0.773875
+    },
+    "mvtec_ad/hazelnut/test/hole/001.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/001.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/001.png",
+      "score": "3.768782615661621",
+      "error": null,
+      "inference_ms": 33.61675,
+      "decision_ms": 55.204333,
+      "read_ms": 0.2045,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 55.209834,
+        "M2": 55.2055,
+        "M3": 55.205959,
+        "M4": 55.204333
+      },
+      "file_read_and_verify_ms": 0.756625
+    },
+    "mvtec_ad/hazelnut/test/hole/002.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/002.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/002.png",
+      "score": "4.499568939208984",
+      "error": null,
+      "inference_ms": 28.82375,
+      "decision_ms": 44.503791,
+      "read_ms": 0.205583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 44.509416,
+        "M2": 44.504875,
+        "M3": 44.505541,
+        "M4": 44.503791
+      },
+      "file_read_and_verify_ms": 0.759291
+    },
+    "mvtec_ad/hazelnut/test/hole/003.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/003.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/003.png",
+      "score": "4.228179454803467",
+      "error": null,
+      "inference_ms": 34.718,
+      "decision_ms": 50.199041,
+      "read_ms": 0.200292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 50.204874,
+        "M2": 50.200624,
+        "M3": 50.200833,
+        "M4": 50.199041
+      },
+      "file_read_and_verify_ms": 0.803959
+    },
+    "mvtec_ad/hazelnut/test/hole/004.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/004.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/004.png",
+      "score": "3.9624738693237305",
+      "error": null,
+      "inference_ms": 32.547834,
+      "decision_ms": 47.153791,
+      "read_ms": 0.445375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.160208,
+        "M2": 47.155042,
+        "M3": 47.155709,
+        "M4": 47.153791
+      },
+      "file_read_and_verify_ms": 0.831458
+    },
+    "mvtec_ad/hazelnut/test/hole/005.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/005.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/005.png",
+      "score": "3.7319631576538086",
+      "error": null,
+      "inference_ms": 22.600792,
+      "decision_ms": 38.310043,
+      "read_ms": 0.189541,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.315959,
+        "M2": 38.311084,
+        "M3": 38.311792,
+        "M4": 38.310043
+      },
+      "file_read_and_verify_ms": 0.743791
+    },
+    "mvtec_ad/hazelnut/test/hole/006.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/006.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/006.png",
+      "score": "3.9258363246917725",
+      "error": null,
+      "inference_ms": 20.414458,
+      "decision_ms": 36.052375,
+      "read_ms": 0.202458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.0575,
+        "M2": 36.053667,
+        "M3": 36.053916,
+        "M4": 36.052375
+      },
+      "file_read_and_verify_ms": 0.763958
+    },
+    "mvtec_ad/hazelnut/test/hole/007.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/007.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/007.png",
+      "score": "4.180109977722168",
+      "error": null,
+      "inference_ms": 19.476375,
+      "decision_ms": 40.074459,
+      "read_ms": 0.208041,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.078459,
+        "M2": 40.075251,
+        "M3": 40.075708,
+        "M4": 40.074459
+      },
+      "file_read_and_verify_ms": 0.763791
+    },
+    "mvtec_ad/hazelnut/test/hole/008.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/008.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/008.png",
+      "score": "3.239001512527466",
+      "error": null,
+      "inference_ms": 32.681125,
+      "decision_ms": 51.573084,
+      "read_ms": 0.18775,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 51.57975,
+        "M2": 51.574459,
+        "M3": 51.575291,
+        "M4": 51.573084
+      },
+      "file_read_and_verify_ms": 0.732875
+    },
+    "mvtec_ad/hazelnut/test/hole/009.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/009.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/009.png",
+      "score": "3.7181713581085205",
+      "error": null,
+      "inference_ms": 36.003208,
+      "decision_ms": 51.232917,
+      "read_ms": 0.411834,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 51.23725,
+        "M2": 51.233834,
+        "M3": 51.234042,
+        "M4": 51.232917
+      },
+      "file_read_and_verify_ms": 0.800667
+    },
+    "mvtec_ad/hazelnut/test/hole/010.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/010.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/010.png",
+      "score": "3.422759532928467",
+      "error": null,
+      "inference_ms": 34.199416,
+      "decision_ms": 50.533625,
+      "read_ms": 0.200583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 50.536875,
+        "M2": 50.534584,
+        "M3": 50.534958,
+        "M4": 50.533625
+      },
+      "file_read_and_verify_ms": 0.755291
+    },
+    "mvtec_ad/hazelnut/test/hole/011.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/011.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/011.png",
+      "score": "3.3271546363830566",
+      "error": null,
+      "inference_ms": 33.415208,
+      "decision_ms": 49.471208,
+      "read_ms": 0.1505,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.473541,
+        "M2": 49.472042,
+        "M3": 49.472166,
+        "M4": 49.471208
+      },
+      "file_read_and_verify_ms": 0.541542
+    },
+    "mvtec_ad/hazelnut/test/hole/012.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/012.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/012.png",
+      "score": "3.9252002239227295",
+      "error": null,
+      "inference_ms": 33.419583,
+      "decision_ms": 49.0775,
+      "read_ms": 0.125375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.079875,
+        "M2": 49.078417,
+        "M3": 49.078125,
+        "M4": 49.0775
+      },
+      "file_read_and_verify_ms": 0.517167
+    },
+    "mvtec_ad/hazelnut/test/hole/013.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/013.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/013.png",
+      "score": "3.398765802383423",
+      "error": null,
+      "inference_ms": 30.957708,
+      "decision_ms": 46.835416,
+      "read_ms": 0.136583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.840041,
+        "M2": 46.836166,
+        "M3": 46.836624,
+        "M4": 46.835416
+      },
+      "file_read_and_verify_ms": 0.522625
+    },
+    "mvtec_ad/hazelnut/test/hole/014.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/014.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/014.png",
+      "score": "3.5310847759246826",
+      "error": null,
+      "inference_ms": 22.746167,
+      "decision_ms": 37.874792,
+      "read_ms": 0.179833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.876792,
+        "M2": 37.875584,
+        "M3": 37.875667,
+        "M4": 37.874792
+      },
+      "file_read_and_verify_ms": 0.737583
+    },
+    "mvtec_ad/hazelnut/test/hole/015.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/015.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/015.png",
+      "score": "3.699098825454712",
+      "error": null,
+      "inference_ms": 31.6905,
+      "decision_ms": 46.844042,
+      "read_ms": 0.144292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.846583,
+        "M2": 46.844626,
+        "M3": 46.845084,
+        "M4": 46.844042
+      },
+      "file_read_and_verify_ms": 0.532167
+    },
+    "mvtec_ad/hazelnut/test/hole/016.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/016.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/016.png",
+      "score": "2.990370988845825",
+      "error": null,
+      "inference_ms": 35.3135,
+      "decision_ms": 50.845125,
+      "read_ms": 0.151666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 50.850209,
+        "M2": 50.846501,
+        "M3": 50.846458,
+        "M4": 50.845125
+      },
+      "file_read_and_verify_ms": 0.536791
+    },
+    "mvtec_ad/hazelnut/test/hole/017.png": {
+      "product_id": "mvtec_ad/hazelnut/test/hole/017.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/hole/017.png",
+      "score": "3.541125535964966",
+      "error": null,
+      "inference_ms": 34.093416,
+      "decision_ms": 53.305459,
+      "read_ms": 0.200959,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 53.311459,
+        "M2": 53.306709,
+        "M3": 53.307292,
+        "M4": 53.305459
+      },
+      "file_read_and_verify_ms": 0.752
+    },
+    "mvtec_ad/hazelnut/test/print/000.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/000.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/000.png",
+      "score": "3.7102887630462646",
+      "error": null,
+      "inference_ms": 19.743458,
+      "decision_ms": 35.690041,
+      "read_ms": 0.208333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.694583,
+        "M2": 35.690958,
+        "M3": 35.691541,
+        "M4": 35.690041
+      },
+      "file_read_and_verify_ms": 0.761208
+    },
+    "mvtec_ad/hazelnut/test/print/001.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/001.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/001.png",
+      "score": "3.546360969543457",
+      "error": null,
+      "inference_ms": 19.980292,
+      "decision_ms": 38.065584,
+      "read_ms": 0.206084,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.070375,
+        "M2": 38.066584,
+        "M3": 38.066876,
+        "M4": 38.065584
+      },
+      "file_read_and_verify_ms": 0.742875
+    },
+    "mvtec_ad/hazelnut/test/print/002.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/002.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/002.png",
+      "score": "4.062100410461426",
+      "error": null,
+      "inference_ms": 23.603708,
+      "decision_ms": 43.050917,
+      "read_ms": 0.21325,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.056584,
+        "M2": 43.051958,
+        "M3": 43.05275,
+        "M4": 43.050917
+      },
+      "file_read_and_verify_ms": 0.765333
+    },
+    "mvtec_ad/hazelnut/test/print/003.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/003.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/003.png",
+      "score": "2.7880423069000244",
+      "error": null,
+      "inference_ms": 25.225041,
+      "decision_ms": 44.281709,
+      "read_ms": 0.197875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 44.288417,
+        "M2": 44.283501,
+        "M3": 44.283334,
+        "M4": 44.281709
+      },
+      "file_read_and_verify_ms": 0.745583
+    },
+    "mvtec_ad/hazelnut/test/print/004.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/004.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/004.png",
+      "score": "3.456529140472412",
+      "error": null,
+      "inference_ms": 22.592333,
+      "decision_ms": 39.534416,
+      "read_ms": 0.2235,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.539791,
+        "M2": 39.535416,
+        "M3": 39.535958,
+        "M4": 39.534416
+      },
+      "file_read_and_verify_ms": 0.785042
+    },
+    "mvtec_ad/hazelnut/test/print/005.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/005.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/005.png",
+      "score": "3.3122668266296387",
+      "error": null,
+      "inference_ms": 26.964542,
+      "decision_ms": 43.907625,
+      "read_ms": 0.19575,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.912209,
+        "M2": 43.9085,
+        "M3": 43.909125,
+        "M4": 43.907625
+      },
+      "file_read_and_verify_ms": 0.733666
+    },
+    "mvtec_ad/hazelnut/test/print/006.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/006.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/006.png",
+      "score": "3.878952980041504",
+      "error": null,
+      "inference_ms": 26.696417,
+      "decision_ms": 41.72325,
+      "read_ms": 0.200209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.728209,
+        "M2": 41.724751,
+        "M3": 41.724625,
+        "M4": 41.72325
+      },
+      "file_read_and_verify_ms": 0.734125
+    },
+    "mvtec_ad/hazelnut/test/print/007.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/007.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/007.png",
+      "score": "3.277953624725342",
+      "error": null,
+      "inference_ms": 23.161667,
+      "decision_ms": 40.031583,
+      "read_ms": 0.214583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.037125,
+        "M2": 40.032791,
+        "M3": 40.03325,
+        "M4": 40.031583
+      },
+      "file_read_and_verify_ms": 0.770583
+    },
+    "mvtec_ad/hazelnut/test/print/008.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/008.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/008.png",
+      "score": "5.186895847320557",
+      "error": null,
+      "inference_ms": 26.52625,
+      "decision_ms": 44.0745,
+      "read_ms": 0.201542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 44.079,
+        "M2": 44.075417,
+        "M3": 44.076,
+        "M4": 44.0745
+      },
+      "file_read_and_verify_ms": 0.739459
+    },
+    "mvtec_ad/hazelnut/test/print/009.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/009.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/009.png",
+      "score": "3.529714822769165",
+      "error": null,
+      "inference_ms": 25.169,
+      "decision_ms": 42.357999,
+      "read_ms": 0.208958,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.363749,
+        "M2": 42.359249,
+        "M3": 42.359833,
+        "M4": 42.357999
+      },
+      "file_read_and_verify_ms": 0.7645
+    },
+    "mvtec_ad/hazelnut/test/print/010.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/010.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/010.png",
+      "score": "3.7168431282043457",
+      "error": null,
+      "inference_ms": 24.481542,
+      "decision_ms": 41.695417,
+      "read_ms": 0.262708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.69975,
+        "M2": 41.696375,
+        "M3": 41.696792,
+        "M4": 41.695417
+      },
+      "file_read_and_verify_ms": 0.828208
+    },
+    "mvtec_ad/hazelnut/test/print/011.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/011.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/011.png",
+      "score": "3.3200790882110596",
+      "error": null,
+      "inference_ms": 27.663292,
+      "decision_ms": 46.352792,
+      "read_ms": 0.209625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.358042,
+        "M2": 46.353626,
+        "M3": 46.354584,
+        "M4": 46.352792
+      },
+      "file_read_and_verify_ms": 0.769208
+    },
+    "mvtec_ad/hazelnut/test/print/012.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/012.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/012.png",
+      "score": "3.7408957481384277",
+      "error": null,
+      "inference_ms": 32.0835,
+      "decision_ms": 46.74375,
+      "read_ms": 0.208625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 46.747334,
+        "M2": 46.744917,
+        "M3": 46.744834,
+        "M4": 46.74375
+      },
+      "file_read_and_verify_ms": 0.758208
+    },
+    "mvtec_ad/hazelnut/test/print/013.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/013.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/013.png",
+      "score": "3.30537486076355",
+      "error": null,
+      "inference_ms": 34.01175,
+      "decision_ms": 49.719584,
+      "read_ms": 0.15775,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 49.724209,
+        "M2": 49.720375,
+        "M3": 49.720959,
+        "M4": 49.719584
+      },
+      "file_read_and_verify_ms": 0.543917
+    },
+    "mvtec_ad/hazelnut/test/print/014.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/014.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/014.png",
+      "score": "3.3124239444732666",
+      "error": null,
+      "inference_ms": 25.737292,
+      "decision_ms": 45.563875,
+      "read_ms": 0.190125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 45.568542,
+        "M2": 45.564751,
+        "M3": 45.56525,
+        "M4": 45.563875
+      },
+      "file_read_and_verify_ms": 0.745166
+    },
+    "mvtec_ad/hazelnut/test/print/015.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/015.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/015.png",
+      "score": "3.0345849990844727",
+      "error": null,
+      "inference_ms": 21.966041,
+      "decision_ms": 38.432958,
+      "read_ms": 0.208583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.438083,
+        "M2": 38.434084,
+        "M3": 38.435041,
+        "M4": 38.432958
+      },
+      "file_read_and_verify_ms": 0.759666
+    },
+    "mvtec_ad/hazelnut/test/print/016.png": {
+      "product_id": "mvtec_ad/hazelnut/test/print/016.png",
+      "category": "hazelnut",
+      "image_path": "hazelnut/test/print/016.png",
+      "score": "3.316869020462036",
+      "error": null,
+      "inference_ms": 22.61425,
+      "decision_ms": 43.323291,
+      "read_ms": 0.208583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.329375,
+        "M2": 43.324708,
+        "M3": 43.32475,
+        "M4": 43.323291
+      },
+      "file_read_and_verify_ms": 0.769
+    },
+    "mvtec_ad/metal_nut/test/bent/000.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/000.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/000.png",
+      "score": "3.051334857940674",
+      "error": null,
+      "inference_ms": 26.411958,
+      "decision_ms": 36.264042,
+      "read_ms": 0.151458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.26975,
+        "M2": 36.265042,
+        "M3": 36.266125,
+        "M4": 36.264042
+      },
+      "file_read_and_verify_ms": 0.377958
+    },
+    "mvtec_ad/metal_nut/test/bent/001.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/001.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/001.png",
+      "score": "3.039278030395508",
+      "error": null,
+      "inference_ms": 30.855041,
+      "decision_ms": 38.684709,
+      "read_ms": 0.152583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.690084,
+        "M2": 38.685667,
+        "M3": 38.686666,
+        "M4": 38.684709
+      },
+      "file_read_and_verify_ms": 0.40125
+    },
+    "mvtec_ad/metal_nut/test/bent/002.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/002.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/002.png",
+      "score": "3.2461743354797363",
+      "error": null,
+      "inference_ms": 31.533916,
+      "decision_ms": 40.393583,
+      "read_ms": 0.152167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.400166,
+        "M2": 40.394958,
+        "M3": 40.395458,
+        "M4": 40.393583
+      },
+      "file_read_and_verify_ms": 0.37925
+    },
+    "mvtec_ad/metal_nut/test/bent/003.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/003.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/003.png",
+      "score": "2.808013677597046",
+      "error": null,
+      "inference_ms": 38.378875,
+      "decision_ms": 47.874792,
+      "read_ms": 0.1595,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 47.881208,
+        "M2": 47.875958,
+        "M3": 47.876458,
+        "M4": 47.874792
+      },
+      "file_read_and_verify_ms": 0.385666
+    },
+    "mvtec_ad/metal_nut/test/bent/004.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/004.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/004.png",
+      "score": "2.95428466796875",
+      "error": null,
+      "inference_ms": 33.260708,
+      "decision_ms": 42.840708,
+      "read_ms": 0.148917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.846333,
+        "M2": 42.841625,
+        "M3": 42.842458,
+        "M4": 42.840708
+      },
+      "file_read_and_verify_ms": 0.378875
+    },
+    "mvtec_ad/metal_nut/test/bent/005.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/005.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/005.png",
+      "score": "3.2267439365386963",
+      "error": null,
+      "inference_ms": 27.739833,
+      "decision_ms": 33.253208,
+      "read_ms": 0.153625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.256874,
+        "M2": 33.254125,
+        "M3": 33.254332,
+        "M4": 33.253208
+      },
+      "file_read_and_verify_ms": 0.316375
+    },
+    "mvtec_ad/metal_nut/test/bent/006.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/006.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/006.png",
+      "score": "3.041942596435547",
+      "error": null,
+      "inference_ms": 31.728625,
+      "decision_ms": 40.711249,
+      "read_ms": 0.152292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.715708,
+        "M2": 40.712333,
+        "M3": 40.712499,
+        "M4": 40.711249
+      },
+      "file_read_and_verify_ms": 0.37975
+    },
+    "mvtec_ad/metal_nut/test/bent/007.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/007.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/007.png",
+      "score": "2.4886555671691895",
+      "error": null,
+      "inference_ms": 24.643375,
+      "decision_ms": 33.951292,
+      "read_ms": 0.162583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.956916,
+        "M2": 33.952458,
+        "M3": 33.953042,
+        "M4": 33.951292
+      },
+      "file_read_and_verify_ms": 0.394292
+    },
+    "mvtec_ad/metal_nut/test/bent/008.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/008.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/008.png",
+      "score": "2.849741220474243",
+      "error": null,
+      "inference_ms": 21.519,
+      "decision_ms": 30.061167,
+      "read_ms": 0.147,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 30.06725,
+        "M2": 30.062625,
+        "M3": 30.062876,
+        "M4": 30.061167
+      },
+      "file_read_and_verify_ms": 0.379167
+    },
+    "mvtec_ad/metal_nut/test/bent/009.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/009.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/009.png",
+      "score": "3.0336341857910156",
+      "error": null,
+      "inference_ms": 23.773833,
+      "decision_ms": 33.283209,
+      "read_ms": 0.154042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.289209,
+        "M2": 33.284251,
+        "M3": 33.284751,
+        "M4": 33.283209
+      },
+      "file_read_and_verify_ms": 0.385875
+    },
+    "mvtec_ad/metal_nut/test/bent/010.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/010.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/010.png",
+      "score": "3.0340263843536377",
+      "error": null,
+      "inference_ms": 21.379917,
+      "decision_ms": 30.7455,
+      "read_ms": 0.141291,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 30.749,
+        "M2": 30.746125,
+        "M3": 30.746375,
+        "M4": 30.7455
+      },
+      "file_read_and_verify_ms": 0.365375
+    },
+    "mvtec_ad/metal_nut/test/bent/011.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/011.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/011.png",
+      "score": "3.4158101081848145",
+      "error": null,
+      "inference_ms": 25.382458,
+      "decision_ms": 34.689168,
+      "read_ms": 0.129458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.695376,
+        "M2": 34.690667,
+        "M3": 34.690626,
+        "M4": 34.689168
+      },
+      "file_read_and_verify_ms": 0.353833
+    },
+    "mvtec_ad/metal_nut/test/bent/012.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/012.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/012.png",
+      "score": "2.769205093383789",
+      "error": null,
+      "inference_ms": 24.820792,
+      "decision_ms": 33.160667,
+      "read_ms": 0.157666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.166084,
+        "M2": 33.161875,
+        "M3": 33.162125,
+        "M4": 33.160667
+      },
+      "file_read_and_verify_ms": 0.383458
+    },
+    "mvtec_ad/metal_nut/test/bent/013.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/013.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/013.png",
+      "score": "3.0288736820220947",
+      "error": null,
+      "inference_ms": 22.503792,
+      "decision_ms": 31.878251,
+      "read_ms": 0.15475,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.883875,
+        "M2": 31.879584,
+        "M3": 31.879417,
+        "M4": 31.878251
+      },
+      "file_read_and_verify_ms": 0.383583
+    },
+    "mvtec_ad/metal_nut/test/bent/014.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/014.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/014.png",
+      "score": "3.152714729309082",
+      "error": null,
+      "inference_ms": 25.56175,
+      "decision_ms": 33.733541,
+      "read_ms": 0.147833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.7385,
+        "M2": 33.734666,
+        "M3": 33.73475,
+        "M4": 33.733541
+      },
+      "file_read_and_verify_ms": 0.377958
+    },
+    "mvtec_ad/metal_nut/test/bent/015.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/015.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/015.png",
+      "score": "2.720411539077759",
+      "error": null,
+      "inference_ms": 25.984916,
+      "decision_ms": 35.547958,
+      "read_ms": 0.14825,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.552208,
+        "M2": 35.548916,
+        "M3": 35.549041,
+        "M4": 35.547958
+      },
+      "file_read_and_verify_ms": 0.3765
+    },
+    "mvtec_ad/metal_nut/test/bent/016.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/016.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/016.png",
+      "score": "3.133465051651001",
+      "error": null,
+      "inference_ms": 24.790291,
+      "decision_ms": 30.202667,
+      "read_ms": 0.107709,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 30.207834,
+        "M2": 30.204209,
+        "M3": 30.2045,
+        "M4": 30.202667
+      },
+      "file_read_and_verify_ms": 0.264917
+    },
+    "mvtec_ad/metal_nut/test/bent/017.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/017.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/017.png",
+      "score": "2.946979284286499",
+      "error": null,
+      "inference_ms": 25.80625,
+      "decision_ms": 34.099125,
+      "read_ms": 0.14425,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.103291,
+        "M2": 34.100083,
+        "M3": 34.100084,
+        "M4": 34.099125
+      },
+      "file_read_and_verify_ms": 0.365917
+    },
+    "mvtec_ad/metal_nut/test/bent/018.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/018.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/018.png",
+      "score": "2.860659122467041",
+      "error": null,
+      "inference_ms": 23.923666,
+      "decision_ms": 33.418209,
+      "read_ms": 0.136083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.422584,
+        "M2": 33.419375,
+        "M3": 33.419334,
+        "M4": 33.418209
+      },
+      "file_read_and_verify_ms": 0.36375
+    },
+    "mvtec_ad/metal_nut/test/bent/019.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/019.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/019.png",
+      "score": "2.8158164024353027",
+      "error": null,
+      "inference_ms": 22.007792,
+      "decision_ms": 31.615708,
+      "read_ms": 0.136542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.619791,
+        "M2": 31.616499,
+        "M3": 31.61675,
+        "M4": 31.615708
+      },
+      "file_read_and_verify_ms": 0.364084
+    },
+    "mvtec_ad/metal_nut/test/bent/020.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/020.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/020.png",
+      "score": "2.949651002883911",
+      "error": null,
+      "inference_ms": 25.232125,
+      "decision_ms": 34.472626,
+      "read_ms": 0.120042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.475167,
+        "M2": 34.473125,
+        "M3": 34.473209,
+        "M4": 34.472626
+      },
+      "file_read_and_verify_ms": 0.338125
+    },
+    "mvtec_ad/metal_nut/test/bent/021.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/021.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/021.png",
+      "score": "3.0068271160125732",
+      "error": null,
+      "inference_ms": 25.37625,
+      "decision_ms": 33.981333,
+      "read_ms": 0.124292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.984833,
+        "M2": 33.982291,
+        "M3": 33.98225,
+        "M4": 33.981333
+      },
+      "file_read_and_verify_ms": 0.347417
+    },
+    "mvtec_ad/metal_nut/test/bent/022.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/022.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/022.png",
+      "score": "2.5651559829711914",
+      "error": null,
+      "inference_ms": 26.776125,
+      "decision_ms": 35.815708,
+      "read_ms": 0.126583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.820958,
+        "M2": 35.817001,
+        "M3": 35.817708,
+        "M4": 35.815708
+      },
+      "file_read_and_verify_ms": 0.34925
+    },
+    "mvtec_ad/metal_nut/test/bent/023.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/023.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/023.png",
+      "score": "2.7778537273406982",
+      "error": null,
+      "inference_ms": 29.049333,
+      "decision_ms": 38.451042,
+      "read_ms": 0.148125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.455209,
+        "M2": 38.451958,
+        "M3": 38.452375,
+        "M4": 38.451042
+      },
+      "file_read_and_verify_ms": 0.37725
+    },
+    "mvtec_ad/metal_nut/test/bent/024.png": {
+      "product_id": "mvtec_ad/metal_nut/test/bent/024.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/bent/024.png",
+      "score": "3.059563398361206",
+      "error": null,
+      "inference_ms": 22.190958,
+      "decision_ms": 31.525209,
+      "read_ms": 0.146792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.52825,
+        "M2": 31.526,
+        "M3": 31.526417,
+        "M4": 31.525209
+      },
+      "file_read_and_verify_ms": 0.372792
+    },
+    "mvtec_ad/metal_nut/test/color/000.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/000.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/000.png",
+      "score": "2.8917558193206787",
+      "error": null,
+      "inference_ms": 29.281208,
+      "decision_ms": 34.665416,
+      "read_ms": 0.110708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.6695,
+        "M2": 34.666208,
+        "M3": 34.666541,
+        "M4": 34.665416
+      },
+      "file_read_and_verify_ms": 0.267375
+    },
+    "mvtec_ad/metal_nut/test/color/001.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/001.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/001.png",
+      "score": "2.554913282394409",
+      "error": null,
+      "inference_ms": 26.122833,
+      "decision_ms": 35.471584,
+      "read_ms": 0.133167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.475167,
+        "M2": 35.472209,
+        "M3": 35.472709,
+        "M4": 35.471584
+      },
+      "file_read_and_verify_ms": 0.355625
+    },
+    "mvtec_ad/metal_nut/test/color/002.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/002.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/002.png",
+      "score": "2.9040873050689697",
+      "error": null,
+      "inference_ms": 30.138417,
+      "decision_ms": 39.859167,
+      "read_ms": 0.136,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.86375,
+        "M2": 39.859959,
+        "M3": 39.860417,
+        "M4": 39.859167
+      },
+      "file_read_and_verify_ms": 0.362166
+    },
+    "mvtec_ad/metal_nut/test/color/003.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/003.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/003.png",
+      "score": "3.086592674255371",
+      "error": null,
+      "inference_ms": 27.49675,
+      "decision_ms": 34.269417,
+      "read_ms": 0.143916,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.272167,
+        "M2": 34.269958,
+        "M3": 34.270125,
+        "M4": 34.269417
+      },
+      "file_read_and_verify_ms": 0.371333
+    },
+    "mvtec_ad/metal_nut/test/color/004.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/004.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/004.png",
+      "score": "2.191098213195801",
+      "error": null,
+      "inference_ms": 22.62575,
+      "decision_ms": 31.108167,
+      "read_ms": 0.122666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.11175,
+        "M2": 31.108791,
+        "M3": 31.109125,
+        "M4": 31.108167
+      },
+      "file_read_and_verify_ms": 0.348458
+    },
+    "mvtec_ad/metal_nut/test/color/005.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/005.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/005.png",
+      "score": "2.588587760925293",
+      "error": null,
+      "inference_ms": 23.742917,
+      "decision_ms": 33.013125,
+      "read_ms": 0.135334,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.01575,
+        "M2": 33.01375,
+        "M3": 33.014041,
+        "M4": 33.013125
+      },
+      "file_read_and_verify_ms": 0.357709
+    },
+    "mvtec_ad/metal_nut/test/color/006.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/006.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/006.png",
+      "score": "2.8469603061676025",
+      "error": null,
+      "inference_ms": 22.130291,
+      "decision_ms": 31.44475,
+      "read_ms": 0.13625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.447958,
+        "M2": 31.445583,
+        "M3": 31.445583,
+        "M4": 31.44475
+      },
+      "file_read_and_verify_ms": 0.364542
+    },
+    "mvtec_ad/metal_nut/test/color/007.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/007.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/007.png",
+      "score": "3.1605167388916016",
+      "error": null,
+      "inference_ms": 25.652292,
+      "decision_ms": 34.154167,
+      "read_ms": 0.125416,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.158626,
+        "M2": 34.155043,
+        "M3": 34.155459,
+        "M4": 34.154167
+      },
+      "file_read_and_verify_ms": 0.352166
+    },
+    "mvtec_ad/metal_nut/test/color/008.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/008.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/008.png",
+      "score": "3.1059188842773438",
+      "error": null,
+      "inference_ms": 27.195833,
+      "decision_ms": 36.563125,
+      "read_ms": 0.145875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.568584,
+        "M2": 36.5645,
+        "M3": 36.565167,
+        "M4": 36.563125
+      },
+      "file_read_and_verify_ms": 0.370042
+    },
+    "mvtec_ad/metal_nut/test/color/009.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/009.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/009.png",
+      "score": "3.1384594440460205",
+      "error": null,
+      "inference_ms": 25.183375,
+      "decision_ms": 33.639416,
+      "read_ms": 0.155417,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.643916,
+        "M2": 33.640292,
+        "M3": 33.640708,
+        "M4": 33.639416
+      },
+      "file_read_and_verify_ms": 0.385333
+    },
+    "mvtec_ad/metal_nut/test/color/010.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/010.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/010.png",
+      "score": "2.83890700340271",
+      "error": null,
+      "inference_ms": 24.961625,
+      "decision_ms": 33.431042,
+      "read_ms": 0.148458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.435042,
+        "M2": 33.431833,
+        "M3": 33.432375,
+        "M4": 33.431042
+      },
+      "file_read_and_verify_ms": 0.379
+    },
+    "mvtec_ad/metal_nut/test/color/011.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/011.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/011.png",
+      "score": "3.042266368865967",
+      "error": null,
+      "inference_ms": 32.902,
+      "decision_ms": 42.601541,
+      "read_ms": 0.1305,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.606124,
+        "M2": 42.602708,
+        "M3": 42.603125,
+        "M4": 42.601541
+      },
+      "file_read_and_verify_ms": 0.354417
+    },
+    "mvtec_ad/metal_nut/test/color/012.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/012.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/012.png",
+      "score": "2.8025155067443848",
+      "error": null,
+      "inference_ms": 32.305792,
+      "decision_ms": 41.77775,
+      "read_ms": 0.153041,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.783083,
+        "M2": 41.778875,
+        "M3": 41.779416,
+        "M4": 41.77775
+      },
+      "file_read_and_verify_ms": 0.40375
+    },
+    "mvtec_ad/metal_nut/test/color/013.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/013.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/013.png",
+      "score": "2.885803461074829",
+      "error": null,
+      "inference_ms": 30.246375,
+      "decision_ms": 40.383917,
+      "read_ms": 0.144084,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.388751,
+        "M2": 40.384709,
+        "M3": 40.385126,
+        "M4": 40.383917
+      },
+      "file_read_and_verify_ms": 0.364625
+    },
+    "mvtec_ad/metal_nut/test/color/014.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/014.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/014.png",
+      "score": "3.280526876449585",
+      "error": null,
+      "inference_ms": 32.872625,
+      "decision_ms": 43.809209,
+      "read_ms": 0.140208,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.814084,
+        "M2": 43.81025,
+        "M3": 43.81125,
+        "M4": 43.809209
+      },
+      "file_read_and_verify_ms": 0.623208
+    },
+    "mvtec_ad/metal_nut/test/color/015.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/015.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/015.png",
+      "score": "2.54237699508667",
+      "error": null,
+      "inference_ms": 32.204125,
+      "decision_ms": 40.977791,
+      "read_ms": 0.148125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.01175,
+        "M2": 40.980167,
+        "M3": 40.979625,
+        "M4": 40.977791
+      },
+      "file_read_and_verify_ms": 0.376208
+    },
+    "mvtec_ad/metal_nut/test/color/016.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/016.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/016.png",
+      "score": "2.621546745300293",
+      "error": null,
+      "inference_ms": 25.31375,
+      "decision_ms": 33.450208,
+      "read_ms": 0.151166,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.454167,
+        "M2": 33.450958,
+        "M3": 33.451292,
+        "M4": 33.450208
+      },
+      "file_read_and_verify_ms": 0.376458
+    },
+    "mvtec_ad/metal_nut/test/color/017.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/017.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/017.png",
+      "score": "2.598288059234619",
+      "error": null,
+      "inference_ms": 29.869833,
+      "decision_ms": 38.4845,
+      "read_ms": 0.136375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.488834,
+        "M2": 38.485667,
+        "M3": 38.485959,
+        "M4": 38.4845
+      },
+      "file_read_and_verify_ms": 0.361583
+    },
+    "mvtec_ad/metal_nut/test/color/018.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/018.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/018.png",
+      "score": "2.4594571590423584",
+      "error": null,
+      "inference_ms": 30.09,
+      "decision_ms": 39.423958,
+      "read_ms": 0.138042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.426916,
+        "M2": 39.424458,
+        "M3": 39.424916,
+        "M4": 39.423958
+      },
+      "file_read_and_verify_ms": 0.359417
+    },
+    "mvtec_ad/metal_nut/test/color/019.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/019.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/019.png",
+      "score": "2.656153678894043",
+      "error": null,
+      "inference_ms": 32.361875,
+      "decision_ms": 41.064417,
+      "read_ms": 0.12925,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.068584,
+        "M2": 41.065251,
+        "M3": 41.065917,
+        "M4": 41.064417
+      },
+      "file_read_and_verify_ms": 0.35075
+    },
+    "mvtec_ad/metal_nut/test/color/020.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/020.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/020.png",
+      "score": "3.214461088180542",
+      "error": null,
+      "inference_ms": 35.493709,
+      "decision_ms": 42.920834,
+      "read_ms": 0.147458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.926417,
+        "M2": 42.921876,
+        "M3": 42.922417,
+        "M4": 42.920834
+      },
+      "file_read_and_verify_ms": 0.369708
+    },
+    "mvtec_ad/metal_nut/test/color/021.png": {
+      "product_id": "mvtec_ad/metal_nut/test/color/021.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/color/021.png",
+      "score": "2.650989294052124",
+      "error": null,
+      "inference_ms": 24.754791,
+      "decision_ms": 33.191458,
+      "read_ms": 0.14875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.196416,
+        "M2": 33.192459,
+        "M3": 33.193333,
+        "M4": 33.191458
+      },
+      "file_read_and_verify_ms": 0.371916
+    },
+    "mvtec_ad/metal_nut/test/flip/000.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/000.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/000.png",
+      "score": "3.373337984085083",
+      "error": null,
+      "inference_ms": 31.186833,
+      "decision_ms": 37.622917,
+      "read_ms": 0.148334,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.6275,
+        "M2": 37.623709,
+        "M3": 37.62475,
+        "M4": 37.622917
+      },
+      "file_read_and_verify_ms": 0.359
+    },
+    "mvtec_ad/metal_nut/test/flip/001.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/001.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/001.png",
+      "score": "3.0535733699798584",
+      "error": null,
+      "inference_ms": 28.860708,
+      "decision_ms": 37.389626,
+      "read_ms": 0.139167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.396792,
+        "M2": 37.391042,
+        "M3": 37.391709,
+        "M4": 37.389626
+      },
+      "file_read_and_verify_ms": 0.348625
+    },
+    "mvtec_ad/metal_nut/test/flip/002.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/002.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/002.png",
+      "score": "3.058823585510254",
+      "error": null,
+      "inference_ms": 26.717125,
+      "decision_ms": 36.000542,
+      "read_ms": 0.150833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.004959,
+        "M2": 36.001583,
+        "M3": 36.001834,
+        "M4": 36.000542
+      },
+      "file_read_and_verify_ms": 0.37375
+    },
+    "mvtec_ad/metal_nut/test/flip/003.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/003.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/003.png",
+      "score": "3.320502519607544",
+      "error": null,
+      "inference_ms": 28.3955,
+      "decision_ms": 37.145833,
+      "read_ms": 0.137959,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.149875,
+        "M2": 37.146708,
+        "M3": 37.147041,
+        "M4": 37.145833
+      },
+      "file_read_and_verify_ms": 0.346709
+    },
+    "mvtec_ad/metal_nut/test/flip/004.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/004.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/004.png",
+      "score": "3.064450263977051",
+      "error": null,
+      "inference_ms": 28.952625,
+      "decision_ms": 35.168084,
+      "read_ms": 0.154333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.173167,
+        "M2": 35.169125,
+        "M3": 35.169667,
+        "M4": 35.168084
+      },
+      "file_read_and_verify_ms": 0.365458
+    },
+    "mvtec_ad/metal_nut/test/flip/005.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/005.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/005.png",
+      "score": "3.147401809692383",
+      "error": null,
+      "inference_ms": 30.672792,
+      "decision_ms": 35.912041,
+      "read_ms": 0.149083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.91525,
+        "M2": 35.912792,
+        "M3": 35.913084,
+        "M4": 35.912041
+      },
+      "file_read_and_verify_ms": 0.346875
+    },
+    "mvtec_ad/metal_nut/test/flip/006.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/006.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/006.png",
+      "score": "3.125213384628296",
+      "error": null,
+      "inference_ms": 24.215041,
+      "decision_ms": 29.478416,
+      "read_ms": 0.105417,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.482541,
+        "M2": 29.477916,
+        "M3": 29.479,
+        "M4": 29.478416
+      },
+      "file_read_and_verify_ms": 0.250917
+    },
+    "mvtec_ad/metal_nut/test/flip/007.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/007.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/007.png",
+      "score": "3.092302083969116",
+      "error": null,
+      "inference_ms": 32.903125,
+      "decision_ms": 43.916042,
+      "read_ms": 0.154459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.920876,
+        "M2": 43.916918,
+        "M3": 43.917542,
+        "M4": 43.916042
+      },
+      "file_read_and_verify_ms": 0.36575
+    },
+    "mvtec_ad/metal_nut/test/flip/008.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/008.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/008.png",
+      "score": "3.2759199142456055",
+      "error": null,
+      "inference_ms": 25.280709,
+      "decision_ms": 33.485833,
+      "read_ms": 0.142083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.489916,
+        "M2": 33.486791,
+        "M3": 33.487375,
+        "M4": 33.485833
+      },
+      "file_read_and_verify_ms": 0.35275
+    },
+    "mvtec_ad/metal_nut/test/flip/009.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/009.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/009.png",
+      "score": "3.1525990962982178",
+      "error": null,
+      "inference_ms": 20.084833,
+      "decision_ms": 29.177084,
+      "read_ms": 0.147083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.180334,
+        "M2": 29.17775,
+        "M3": 29.178292,
+        "M4": 29.177084
+      },
+      "file_read_and_verify_ms": 0.356708
+    },
+    "mvtec_ad/metal_nut/test/flip/010.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/010.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/010.png",
+      "score": "3.10219407081604",
+      "error": null,
+      "inference_ms": 21.263791,
+      "decision_ms": 30.338001,
+      "read_ms": 0.130959,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 30.342001,
+        "M2": 30.339042,
+        "M3": 30.339209,
+        "M4": 30.338001
+      },
+      "file_read_and_verify_ms": 0.339375
+    },
+    "mvtec_ad/metal_nut/test/flip/011.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/011.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/011.png",
+      "score": "3.4543559551239014",
+      "error": null,
+      "inference_ms": 21.322125,
+      "decision_ms": 29.956334,
+      "read_ms": 0.133,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.961209,
+        "M2": 29.957292,
+        "M3": 29.958042,
+        "M4": 29.956334
+      },
+      "file_read_and_verify_ms": 0.337333
+    },
+    "mvtec_ad/metal_nut/test/flip/012.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/012.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/012.png",
+      "score": "3.084928035736084",
+      "error": null,
+      "inference_ms": 27.63025,
+      "decision_ms": 35.931042,
+      "read_ms": 0.155833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.941291,
+        "M2": 35.932624,
+        "M3": 35.932583,
+        "M4": 35.931042
+      },
+      "file_read_and_verify_ms": 0.37375
+    },
+    "mvtec_ad/metal_nut/test/flip/013.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/013.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/013.png",
+      "score": "3.2930407524108887",
+      "error": null,
+      "inference_ms": 26.949875,
+      "decision_ms": 36.017792,
+      "read_ms": 0.162666,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.025333,
+        "M2": 36.019,
+        "M3": 36.019666,
+        "M4": 36.017792
+      },
+      "file_read_and_verify_ms": 0.370583
+    },
+    "mvtec_ad/metal_nut/test/flip/014.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/014.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/014.png",
+      "score": "3.062101364135742",
+      "error": null,
+      "inference_ms": 26.430917,
+      "decision_ms": 35.513207,
+      "read_ms": 0.152375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.517583,
+        "M2": 35.513999,
+        "M3": 35.514333,
+        "M4": 35.513207
+      },
+      "file_read_and_verify_ms": 0.360875
+    },
+    "mvtec_ad/metal_nut/test/flip/015.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/015.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/015.png",
+      "score": "3.3471603393554688",
+      "error": null,
+      "inference_ms": 26.980208,
+      "decision_ms": 36.069125,
+      "read_ms": 0.14325,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.073792,
+        "M2": 36.070167,
+        "M3": 36.070709,
+        "M4": 36.069125
+      },
+      "file_read_and_verify_ms": 0.351625
+    },
+    "mvtec_ad/metal_nut/test/flip/016.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/016.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/016.png",
+      "score": "3.117274045944214",
+      "error": null,
+      "inference_ms": 30.035708,
+      "decision_ms": 39.199376,
+      "read_ms": 0.219708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.202333,
+        "M2": 39.199917,
+        "M3": 39.200251,
+        "M4": 39.199376
+      },
+      "file_read_and_verify_ms": 0.426791
+    },
+    "mvtec_ad/metal_nut/test/flip/017.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/017.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/017.png",
+      "score": "3.0042731761932373",
+      "error": null,
+      "inference_ms": 23.522875,
+      "decision_ms": 32.64375,
+      "read_ms": 0.125541,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.648541,
+        "M2": 32.644874,
+        "M3": 32.645041,
+        "M4": 32.64375
+      },
+      "file_read_and_verify_ms": 0.325375
+    },
+    "mvtec_ad/metal_nut/test/flip/018.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/018.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/018.png",
+      "score": "3.093177318572998",
+      "error": null,
+      "inference_ms": 28.876375,
+      "decision_ms": 38.370459,
+      "read_ms": 0.136208,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.372876,
+        "M2": 38.371083,
+        "M3": 38.371417,
+        "M4": 38.370459
+      },
+      "file_read_and_verify_ms": 0.342458
+    },
+    "mvtec_ad/metal_nut/test/flip/019.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/019.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/019.png",
+      "score": "3.1087253093719482",
+      "error": null,
+      "inference_ms": 24.40375,
+      "decision_ms": 29.622918,
+      "read_ms": 0.091042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.627084,
+        "M2": 29.623876,
+        "M3": 29.624376,
+        "M4": 29.622918
+      },
+      "file_read_and_verify_ms": 0.235958
+    },
+    "mvtec_ad/metal_nut/test/flip/020.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/020.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/020.png",
+      "score": "3.0502610206604004",
+      "error": null,
+      "inference_ms": 29.391833,
+      "decision_ms": 37.672667,
+      "read_ms": 0.129083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.678167,
+        "M2": 37.673667,
+        "M3": 37.674917,
+        "M4": 37.672667
+      },
+      "file_read_and_verify_ms": 0.334958
+    },
+    "mvtec_ad/metal_nut/test/flip/021.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/021.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/021.png",
+      "score": "3.045196533203125",
+      "error": null,
+      "inference_ms": 34.911666,
+      "decision_ms": 43.966292,
+      "read_ms": 0.14175,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 43.971084,
+        "M2": 43.967208,
+        "M3": 43.967833,
+        "M4": 43.966292
+      },
+      "file_read_and_verify_ms": 0.3495
+    },
+    "mvtec_ad/metal_nut/test/flip/022.png": {
+      "product_id": "mvtec_ad/metal_nut/test/flip/022.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/flip/022.png",
+      "score": "3.0671188831329346",
+      "error": null,
+      "inference_ms": 26.258042,
+      "decision_ms": 34.726542,
+      "read_ms": 0.147167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.73025,
+        "M2": 34.72725,
+        "M3": 34.727792,
+        "M4": 34.726542
+      },
+      "file_read_and_verify_ms": 0.351583
+    },
+    "mvtec_ad/metal_nut/test/good/000.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/000.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/000.png",
+      "score": "2.2347893714904785",
+      "error": null,
+      "inference_ms": 30.062875,
+      "decision_ms": 39.502917,
+      "read_ms": 0.139459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.506917,
+        "M2": 39.503583,
+        "M3": 39.50375,
+        "M4": 39.502917
+      },
+      "file_read_and_verify_ms": 0.368459
+    },
+    "mvtec_ad/metal_nut/test/good/001.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/001.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/001.png",
+      "score": "2.189832925796509",
+      "error": null,
+      "inference_ms": 30.101792,
+      "decision_ms": 39.505875,
+      "read_ms": 0.121875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.510375,
+        "M2": 39.506542,
+        "M3": 39.506916,
+        "M4": 39.505875
+      },
+      "file_read_and_verify_ms": 0.344042
+    },
+    "mvtec_ad/metal_nut/test/good/002.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/002.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/002.png",
+      "score": "2.2153027057647705",
+      "error": null,
+      "inference_ms": 31.188625,
+      "decision_ms": 40.514583,
+      "read_ms": 0.131333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.517541,
+        "M2": 40.515166,
+        "M3": 40.515875,
+        "M4": 40.514583
+      },
+      "file_read_and_verify_ms": 0.358292
+    },
+    "mvtec_ad/metal_nut/test/good/003.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/003.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/003.png",
+      "score": "2.2189407348632812",
+      "error": null,
+      "inference_ms": 24.869667,
+      "decision_ms": 34.453374,
+      "read_ms": 0.124209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.457166,
+        "M2": 34.453999,
+        "M3": 34.454666,
+        "M4": 34.453374
+      },
+      "file_read_and_verify_ms": 0.349584
+    },
+    "mvtec_ad/metal_nut/test/good/004.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/004.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/004.png",
+      "score": "2.2530581951141357",
+      "error": null,
+      "inference_ms": 30.157834,
+      "decision_ms": 40.210209,
+      "read_ms": 0.127458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 40.213583,
+        "M2": 40.210458,
+        "M3": 40.211167,
+        "M4": 40.210209
+      },
+      "file_read_and_verify_ms": 0.352
+    },
+    "mvtec_ad/metal_nut/test/good/005.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/005.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/005.png",
+      "score": "2.2791051864624023",
+      "error": null,
+      "inference_ms": 30.344875,
+      "decision_ms": 38.832917,
+      "read_ms": 0.132833,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.83675,
+        "M2": 38.833499,
+        "M3": 38.834125,
+        "M4": 38.832917
+      },
+      "file_read_and_verify_ms": 0.358875
+    },
+    "mvtec_ad/metal_nut/test/good/006.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/006.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/006.png",
+      "score": "2.3185951709747314",
+      "error": null,
+      "inference_ms": 28.979041,
+      "decision_ms": 37.96775,
+      "read_ms": 0.137458,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.973042,
+        "M2": 37.968458,
+        "M3": 37.969416,
+        "M4": 37.96775
+      },
+      "file_read_and_verify_ms": 0.365417
+    },
+    "mvtec_ad/metal_nut/test/good/007.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/007.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/007.png",
+      "score": "2.3660624027252197",
+      "error": null,
+      "inference_ms": 28.027958,
+      "decision_ms": 33.520541,
+      "read_ms": 0.170166,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 33.525125,
+        "M2": 33.522709,
+        "M3": 33.521833,
+        "M4": 33.520541
+      },
+      "file_read_and_verify_ms": 0.331041
+    },
+    "mvtec_ad/metal_nut/test/good/008.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/008.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/008.png",
+      "score": "2.179863452911377",
+      "error": null,
+      "inference_ms": 19.977167,
+      "decision_ms": 29.289542,
+      "read_ms": 0.145625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.293834,
+        "M2": 29.290167,
+        "M3": 29.290751,
+        "M4": 29.289542
+      },
+      "file_read_and_verify_ms": 0.375458
+    },
+    "mvtec_ad/metal_nut/test/good/009.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/009.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/009.png",
+      "score": "2.277445077896118",
+      "error": null,
+      "inference_ms": 22.779458,
+      "decision_ms": 32.317209,
+      "read_ms": 0.145291,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.320417,
+        "M2": 32.317667,
+        "M3": 32.318167,
+        "M4": 32.317209
+      },
+      "file_read_and_verify_ms": 0.382916
+    },
+    "mvtec_ad/metal_nut/test/good/010.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/010.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/010.png",
+      "score": "2.3706600666046143",
+      "error": null,
+      "inference_ms": 19.75875,
+      "decision_ms": 28.243458,
+      "read_ms": 0.131708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 28.248291,
+        "M2": 28.244249,
+        "M3": 28.244874,
+        "M4": 28.243458
+      },
+      "file_read_and_verify_ms": 0.363167
+    },
+    "mvtec_ad/metal_nut/test/good/011.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/011.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/011.png",
+      "score": "2.2144250869750977",
+      "error": null,
+      "inference_ms": 20.004375,
+      "decision_ms": 29.363208,
+      "read_ms": 0.148333,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.366959,
+        "M2": 29.363876,
+        "M3": 29.364084,
+        "M4": 29.363208
+      },
+      "file_read_and_verify_ms": 0.379083
+    },
+    "mvtec_ad/metal_nut/test/good/012.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/012.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/012.png",
+      "score": "2.20234751701355",
+      "error": null,
+      "inference_ms": 23.76025,
+      "decision_ms": 34.145042,
+      "read_ms": 0.1325,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.150958,
+        "M2": 34.146083,
+        "M3": 34.146375,
+        "M4": 34.145042
+      },
+      "file_read_and_verify_ms": 0.3635
+    },
+    "mvtec_ad/metal_nut/test/good/013.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/013.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/013.png",
+      "score": "2.298682928085327",
+      "error": null,
+      "inference_ms": 27.173833,
+      "decision_ms": 37.917001,
+      "read_ms": 0.150208,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.921376,
+        "M2": 37.917875,
+        "M3": 37.918334,
+        "M4": 37.917001
+      },
+      "file_read_and_verify_ms": 0.383833
+    },
+    "mvtec_ad/metal_nut/test/good/014.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/014.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/014.png",
+      "score": "2.2768678665161133",
+      "error": null,
+      "inference_ms": 24.793708,
+      "decision_ms": 32.704917,
+      "read_ms": 0.142625,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.709958,
+        "M2": 32.705875,
+        "M3": 32.706042,
+        "M4": 32.704917
+      },
+      "file_read_and_verify_ms": 0.370833
+    },
+    "mvtec_ad/metal_nut/test/good/015.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/015.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/015.png",
+      "score": "2.18131685256958",
+      "error": null,
+      "inference_ms": 25.276083,
+      "decision_ms": 34.116791,
+      "read_ms": 0.145916,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.121,
+        "M2": 34.117459,
+        "M3": 34.117834,
+        "M4": 34.116791
+      },
+      "file_read_and_verify_ms": 0.376625
+    },
+    "mvtec_ad/metal_nut/test/good/016.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/016.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/016.png",
+      "score": "2.4186205863952637",
+      "error": null,
+      "inference_ms": 22.365833,
+      "decision_ms": 31.634542,
+      "read_ms": 0.130292,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.639,
+        "M2": 31.635541,
+        "M3": 31.635958,
+        "M4": 31.634542
+      },
+      "file_read_and_verify_ms": 0.351459
+    },
+    "mvtec_ad/metal_nut/test/good/017.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/017.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/017.png",
+      "score": "2.1704399585723877",
+      "error": null,
+      "inference_ms": 32.139583,
+      "decision_ms": 41.784209,
+      "read_ms": 0.145375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 41.789334,
+        "M2": 41.785167,
+        "M3": 41.785708,
+        "M4": 41.784209
+      },
+      "file_read_and_verify_ms": 0.371834
+    },
+    "mvtec_ad/metal_nut/test/good/018.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/018.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/018.png",
+      "score": "2.091062307357788",
+      "error": null,
+      "inference_ms": 33.231625,
+      "decision_ms": 42.949375,
+      "read_ms": 0.1475,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.957542,
+        "M2": 42.951167,
+        "M3": 42.951292,
+        "M4": 42.949375
+      },
+      "file_read_and_verify_ms": 0.37125
+    },
+    "mvtec_ad/metal_nut/test/good/019.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/019.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/019.png",
+      "score": "2.137058734893799",
+      "error": null,
+      "inference_ms": 33.343167,
+      "decision_ms": 42.920542,
+      "read_ms": 0.162708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.928292,
+        "M2": 42.922084,
+        "M3": 42.922709,
+        "M4": 42.920542
+      },
+      "file_read_and_verify_ms": 0.413083
+    },
+    "mvtec_ad/metal_nut/test/good/020.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/020.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/020.png",
+      "score": "2.1227872371673584",
+      "error": null,
+      "inference_ms": 29.454292,
+      "decision_ms": 39.019958,
+      "read_ms": 0.157958,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 39.026125,
+        "M2": 39.020916,
+        "M3": 39.021458,
+        "M4": 39.019958
+      },
+      "file_read_and_verify_ms": 0.384542
+    },
+    "mvtec_ad/metal_nut/test/good/021.png": {
+      "product_id": "mvtec_ad/metal_nut/test/good/021.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/good/021.png",
+      "score": "2.2711241245269775",
+      "error": null,
+      "inference_ms": 35.19775,
+      "decision_ms": 42.643376,
+      "read_ms": 0.161375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.650626,
+        "M2": 42.644417,
+        "M3": 42.645125,
+        "M4": 42.643376
+      },
+      "file_read_and_verify_ms": 0.386541
+    },
+    "mvtec_ad/metal_nut/test/scratch/000.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/000.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/000.png",
+      "score": "2.4450387954711914",
+      "error": null,
+      "inference_ms": 35.025291,
+      "decision_ms": 44.273876,
+      "read_ms": 0.155416,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 44.278959,
+        "M2": 44.274625,
+        "M3": 44.275625,
+        "M4": 44.273876
+      },
+      "file_read_and_verify_ms": 0.382541
+    },
+    "mvtec_ad/metal_nut/test/scratch/001.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/001.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/001.png",
+      "score": "2.5491769313812256",
+      "error": null,
+      "inference_ms": 21.416833,
+      "decision_ms": 29.296584,
+      "read_ms": 0.153542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.301083,
+        "M2": 29.297625,
+        "M3": 29.298083,
+        "M4": 29.296584
+      },
+      "file_read_and_verify_ms": 0.429875
+    },
+    "mvtec_ad/metal_nut/test/scratch/002.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/002.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/002.png",
+      "score": "2.691772699356079",
+      "error": null,
+      "inference_ms": 20.152417,
+      "decision_ms": 29.578375,
+      "read_ms": 0.15875,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.582667,
+        "M2": 29.579333,
+        "M3": 29.579667,
+        "M4": 29.578375
+      },
+      "file_read_and_verify_ms": 0.3815
+    },
+    "mvtec_ad/metal_nut/test/scratch/003.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/003.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/003.png",
+      "score": "2.5223333835601807",
+      "error": null,
+      "inference_ms": 22.326583,
+      "decision_ms": 31.18925,
+      "read_ms": 0.1535,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.194167,
+        "M2": 31.189958,
+        "M3": 31.190708,
+        "M4": 31.18925
+      },
+      "file_read_and_verify_ms": 0.377916
+    },
+    "mvtec_ad/metal_nut/test/scratch/004.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/004.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/004.png",
+      "score": "2.832728862762451",
+      "error": null,
+      "inference_ms": 25.202458,
+      "decision_ms": 34.664959,
+      "read_ms": 0.156792,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.669667,
+        "M2": 34.666167,
+        "M3": 34.666333,
+        "M4": 34.664959
+      },
+      "file_read_and_verify_ms": 0.380208
+    },
+    "mvtec_ad/metal_nut/test/scratch/005.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/005.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/005.png",
+      "score": "2.578942060470581",
+      "error": null,
+      "inference_ms": 27.631083,
+      "decision_ms": 35.749083,
+      "read_ms": 0.152459,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.75425,
+        "M2": 35.750042,
+        "M3": 35.750375,
+        "M4": 35.749083
+      },
+      "file_read_and_verify_ms": 0.376375
+    },
+    "mvtec_ad/metal_nut/test/scratch/006.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/006.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/006.png",
+      "score": "2.556562662124634",
+      "error": null,
+      "inference_ms": 26.869375,
+      "decision_ms": 36.233209,
+      "read_ms": 0.153042,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.23825,
+        "M2": 36.234084,
+        "M3": 36.234793,
+        "M4": 36.233209
+      },
+      "file_read_and_verify_ms": 0.378625
+    },
+    "mvtec_ad/metal_nut/test/scratch/007.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/007.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/007.png",
+      "score": "3.100632905960083",
+      "error": null,
+      "inference_ms": 28.368333,
+      "decision_ms": 37.797541,
+      "read_ms": 0.162209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.803709,
+        "M2": 37.799083,
+        "M3": 37.799083,
+        "M4": 37.797541
+      },
+      "file_read_and_verify_ms": 0.390709
+    },
+    "mvtec_ad/metal_nut/test/scratch/008.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/008.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/008.png",
+      "score": "3.2377727031707764",
+      "error": null,
+      "inference_ms": 32.77625,
+      "decision_ms": 42.004542,
+      "read_ms": 0.16,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 42.008334,
+        "M2": 42.005334,
+        "M3": 42.005668,
+        "M4": 42.004542
+      },
+      "file_read_and_verify_ms": 0.382625
+    },
+    "mvtec_ad/metal_nut/test/scratch/009.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/009.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/009.png",
+      "score": "2.6224167346954346",
+      "error": null,
+      "inference_ms": 27.545875,
+      "decision_ms": 32.932917,
+      "read_ms": 0.110167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.937708,
+        "M2": 32.933709,
+        "M3": 32.934667,
+        "M4": 32.932917
+      },
+      "file_read_and_verify_ms": 0.264042
+    },
+    "mvtec_ad/metal_nut/test/scratch/010.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/010.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/010.png",
+      "score": "2.6800732612609863",
+      "error": null,
+      "inference_ms": 28.679292,
+      "decision_ms": 38.015417,
+      "read_ms": 0.148167,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 38.022417,
+        "M2": 38.01675,
+        "M3": 38.017542,
+        "M4": 38.015417
+      },
+      "file_read_and_verify_ms": 0.368625
+    },
+    "mvtec_ad/metal_nut/test/scratch/011.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/011.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/011.png",
+      "score": "2.9165329933166504",
+      "error": null,
+      "inference_ms": 28.726167,
+      "decision_ms": 37.215876,
+      "read_ms": 0.152542,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.218959,
+        "M2": 37.216792,
+        "M3": 37.217167,
+        "M4": 37.215876
+      },
+      "file_read_and_verify_ms": 0.37875
+    },
+    "mvtec_ad/metal_nut/test/scratch/012.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/012.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/012.png",
+      "score": "2.7017343044281006",
+      "error": null,
+      "inference_ms": 24.359208,
+      "decision_ms": 29.717375,
+      "read_ms": 0.111417,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 29.722542,
+        "M2": 29.7185,
+        "M3": 29.718667,
+        "M4": 29.717375
+      },
+      "file_read_and_verify_ms": 0.265583
+    },
+    "mvtec_ad/metal_nut/test/scratch/013.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/013.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/013.png",
+      "score": "2.78969407081604",
+      "error": null,
+      "inference_ms": 26.23575,
+      "decision_ms": 35.740875,
+      "read_ms": 0.142,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 35.743167,
+        "M2": 35.741542,
+        "M3": 35.741626,
+        "M4": 35.740875
+      },
+      "file_read_and_verify_ms": 0.367166
+    },
+    "mvtec_ad/metal_nut/test/scratch/014.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/014.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/014.png",
+      "score": "2.774096965789795",
+      "error": null,
+      "inference_ms": 24.733875,
+      "decision_ms": 30.072792,
+      "read_ms": 0.095708,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 30.078708,
+        "M2": 30.073959,
+        "M3": 30.074334,
+        "M4": 30.072792
+      },
+      "file_read_and_verify_ms": 0.249458
+    },
+    "mvtec_ad/metal_nut/test/scratch/015.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/015.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/015.png",
+      "score": "3.131826877593994",
+      "error": null,
+      "inference_ms": 26.823541,
+      "decision_ms": 36.529834,
+      "read_ms": 0.143667,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.534042,
+        "M2": 36.530792,
+        "M3": 36.531667,
+        "M4": 36.529834
+      },
+      "file_read_and_verify_ms": 0.560792
+    },
+    "mvtec_ad/metal_nut/test/scratch/016.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/016.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/016.png",
+      "score": "2.5670764446258545",
+      "error": null,
+      "inference_ms": 26.396542,
+      "decision_ms": 34.615917,
+      "read_ms": 0.166583,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 34.621167,
+        "M2": 34.616958,
+        "M3": 34.617333,
+        "M4": 34.615917
+      },
+      "file_read_and_verify_ms": 0.392375
+    },
+    "mvtec_ad/metal_nut/test/scratch/017.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/017.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/017.png",
+      "score": "2.667576551437378",
+      "error": null,
+      "inference_ms": 27.245334,
+      "decision_ms": 36.509875,
+      "read_ms": 0.15075,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.515417,
+        "M2": 36.510917,
+        "M3": 36.511292,
+        "M4": 36.509875
+      },
+      "file_read_and_verify_ms": 0.371125
+    },
+    "mvtec_ad/metal_nut/test/scratch/018.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/018.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/018.png",
+      "score": "2.957747220993042",
+      "error": null,
+      "inference_ms": 27.958208,
+      "decision_ms": 37.246833,
+      "read_ms": 0.145209,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 37.251458,
+        "M2": 37.24775,
+        "M3": 37.24825,
+        "M4": 37.246833
+      },
+      "file_read_and_verify_ms": 0.366834
+    },
+    "mvtec_ad/metal_nut/test/scratch/019.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/019.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/019.png",
+      "score": "2.556320905685425",
+      "error": null,
+      "inference_ms": 22.46325,
+      "decision_ms": 31.005,
+      "read_ms": 0.152083,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 31.008125,
+        "M2": 31.005583,
+        "M3": 31.005916,
+        "M4": 31.005
+      },
+      "file_read_and_verify_ms": 0.378
+    },
+    "mvtec_ad/metal_nut/test/scratch/020.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/020.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/020.png",
+      "score": "2.4010729789733887",
+      "error": null,
+      "inference_ms": 20.381333,
+      "decision_ms": 28.784542,
+      "read_ms": 0.12375,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 28.788541,
+        "M2": 28.785417,
+        "M3": 28.785875,
+        "M4": 28.784542
+      },
+      "file_read_and_verify_ms": 0.345417
+    },
+    "mvtec_ad/metal_nut/test/scratch/021.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/021.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/021.png",
+      "score": "2.4591476917266846",
+      "error": null,
+      "inference_ms": 23.520083,
+      "decision_ms": 32.735251,
+      "read_ms": 0.138917,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 32.738584,
+        "M2": 32.736167,
+        "M3": 32.736418,
+        "M4": 32.735251
+      },
+      "file_read_and_verify_ms": 0.360083
+    },
+    "mvtec_ad/metal_nut/test/scratch/022.png": {
+      "product_id": "mvtec_ad/metal_nut/test/scratch/022.png",
+      "category": "metal_nut",
+      "image_path": "metal_nut/test/scratch/022.png",
+      "score": "2.3386549949645996",
+      "error": null,
+      "inference_ms": 27.218291,
+      "decision_ms": 36.6965,
+      "read_ms": 0.135125,
+      "error_detail": null,
+      "decision_by_policy_ms": {
+        "M1": 36.702124,
+        "M2": 36.697333,
+        "M3": 36.698166,
+        "M4": 36.6965
+      },
+      "file_read_and_verify_ms": 0.355
+    }
+  }
+}

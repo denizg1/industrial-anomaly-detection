@@ -25,6 +25,15 @@ def normal_rows(records, category, partition):
     return sorted(selected, key=lambda row: row["image_path"])
 
 
+def normal_split(records, category):
+    training = normal_rows(records, category, "train")
+    validation = normal_rows(records, category, "validation")
+    hashes = {row["rgb_sha256"] for row in training}
+    if any(row["rgb_sha256"] in hashes for row in validation):
+        raise ValueError(f"Training and validation overlap for {category.value}.")
+    return training, validation
+
+
 def read_training_image(root, row):
     from PIL import Image
 
@@ -66,11 +75,7 @@ def train(root: Path, manifest_path: Path, output: Path) -> dict:
     }
     arrays = {}
     for category in Category:
-        train_rows = normal_rows(manifest["records"], category, "train")
-        validation = normal_rows(manifest["records"], category, "validation")
-        train_hashes = {row["rgb_sha256"] for row in train_rows}
-        if any(row["rgb_sha256"] in train_hashes for row in validation):
-            raise ValueError(f"Training and validation overlap for {category.value}.")
+        train_rows, validation = normal_split(manifest["records"], category)
         patches = np.concatenate([descriptors(read_training_image(root, row)) for row in train_rows])
         center = patches.mean(axis=0)
         scale = np.maximum(patches.std(axis=0), np.float32(0.01))

@@ -17,6 +17,9 @@ def score_image(category, image, model, error_detail=None, *, foreground=None, r
         return None, InputError.INFERENCE_FAILURE, "model_unavailable", None
     started = perf_counter_ns()
     try:
+        verify = getattr(model, "category_guard", None)
+        if verify is not None:
+            verify(category, image)
         if regions is not None and hasattr(model, "score_with_regions"):
             score, centers = model.score_with_regions(category, image, foreground)
         else:

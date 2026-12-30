@@ -163,13 +163,7 @@ def _score_dataset(dataset, model_file, records, final, digest, warmup_count, re
     }
 
 
-def run(dataset: Path, manifest: Path, model_file: Path, config: Path,
-        score_file: Path = None, *, scenario_name: str = None) -> dict:
-    seed, warmup_count, runs = load_settings(config)
-    if scenario_name is not None:
-        runs = [(name, scenario) for name, scenario in runs if name == scenario_name]
-        if not runs:
-            raise ValueError("Deney senaryosu bulunamadı.")
+def load_observations(dataset, manifest, model_file, score_file, seed, warmup_count, runs):
     raw = manifest.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     records = json.loads(raw)["records"]
@@ -208,6 +202,18 @@ def run(dataset: Path, manifest: Path, model_file: Path, config: Path,
         item["score"] = Decimal(item["score"]) if item["score"] is not None else None
         item["error"] = InputError(item["error"]) if item["error"] is not None else None
         observations.append(Observation(ground_truth=row["ground_truth"], **item))
+    return digest, score_bundle, thresholds, observations
+
+
+def run(dataset: Path, manifest: Path, model_file: Path, config: Path,
+        score_file: Path = None, *, scenario_name: str = None) -> dict:
+    seed, warmup_count, runs = load_settings(config)
+    if scenario_name is not None:
+        runs = [(name, scenario) for name, scenario in runs if name == scenario_name]
+        if not runs:
+            raise ValueError("Deney senaryosu bulunamadı.")
+    digest, score_bundle, thresholds, observations = load_observations(
+        dataset, manifest, model_file, score_file, seed, warmup_count, runs)
     comparison = {}
     summary = []
     for name, scenario in runs:

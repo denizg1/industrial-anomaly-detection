@@ -7,7 +7,7 @@ import numpy as np
 
 def load_model(source):
     from .baseline import Baseline
-    from .patchcore import VERSION, PatchCore
+    from .patchcore_model import VERSION, PatchCore
 
     with np.load(source, allow_pickle=False) as artifact:
         metadata = json.loads(artifact["metadata"].item())
@@ -16,3 +16,13 @@ def load_model(source):
     if hasattr(source, "seek"):
         source.seek(0)
     return Baseline.load(source)
+
+
+class RegionScorer:
+    """Expose the same score for inspection, foreground and localization calls."""
+
+    def score(self, category, image):
+        return self.score_with_regions(category, image)[0]
+
+    def score_foreground(self, category, image, mask):
+        return self.score_with_regions(category, image, mask)[0]

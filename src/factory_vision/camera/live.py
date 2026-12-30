@@ -1,15 +1,18 @@
-"""Locate the dominant foreground part against the station's background."""
+"""Locate products and prepare camera previews."""
 
 from dataclasses import dataclass, field
 from io import BytesIO
-from itertools import groupby
-from math import atan2, ceil, hypot, tau
+from math import ceil, hypot
 from statistics import median
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from ..domain import Category
-from ..vision.bore import bore_interior
+from .bottle_detection import (
+    bottle_background_visible, bottle_mouth_candidates, paper_bottle_mouths, transparent_bottle_mouths,
+)
+from .components import filled_outline, product_candidates
+from .nut_detection import metal_nut_candidates
 
 
 # Approximate apparent part width in the corresponding MVTec AD reference view.
@@ -109,213 +112,6 @@ def product_components(image, category, background_sample, *, multiple=False):
     return product_candidates(foreground, width, height, include_edges=multiple), sample
 
 
-def bottle_background_visible(contrast):
-    """Require a view of the background around the mouth for top-down inspection."""
-    width, height = contrast.size
-    rim = max(1, min(width, height) // 30)
-    bands = (
-        (0, 0, width, rim), (0, height - rim, width, height),
-        (0, rim, rim, height - rim), (width - rim, rim, width, height - rim),
-    )
-    near_background = sum(sum(contrast.crop(box).histogram()[:25]) for box in bands)
-    return near_background >= .60 * (2 * rim * (width + height - 2 * rim))
-
-
-def paper_span(gray):
-    """Find the continuous light strip present at both opposing frame edges."""
-    width, height = gray.size
-    rim = max(2, height // 24)
-    pixels = gray.load()
-    light = [
-        min(median(pixels[x, y] for y in range(rim)),
-            median(pixels[x, y] for y in range(height - rim, height))) >= 155
-        for x in range(width)
-    ]
-    spans = []
-    for is_light, indices in groupby(range(width), key=light.__getitem__):
-        if is_light:
-            group = list(indices)
-            spans.append((group[0], group[-1] + 1))
-    left, right = max(spans, key=lambda span: span[1] - span[0], default=(0, 0))
-    return (left, right) if right - left >= .5 * width else None
-
-
-def paper_bottle_mouths(sample):
-    """Find glass on a light sheet even when the surrounding table is visible."""
-    gray = sample.convert("L")
-    horizontal = paper_span(gray)
-    vertical = paper_span(gray.transpose(Image.Transpose.TRANSPOSE))
-    if horizontal is None and vertical is None:
-        return []
-    left, right = horizontal or (0, gray.width)
-    top, bottom = vertical or (0, gray.height)
-    paper = gray.crop((left, top, right, bottom))
-    # Estimate the local paper tone across soft shadows while retaining the thin rim.
-    illumination = paper.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
-    contrast = ImageChops.subtract(illumination, paper)
-    return [([(y + top, x + left) for y, x in component], (l + left, t + top, r + left, b + top))
-            for component, (l, t, r, b) in transparent_bottle_mouths(contrast, paper)]
-
-
-def bottle_mouth_candidates(candidates, size):
-    """Keep mouth-shaped outlines and suppress separate reflections inside them."""
-    def box_area(candidate):
-        _, (left, top, right, bottom) = candidate
-        return (right - left) * (bottom - top)
-
-    mouths = []
-    for component, box in sorted(candidates, key=box_area, reverse=True):
-        left, top, right, bottom = box
-        width, height = right - left, bottom - top
-        if min(width, height) < .66 * max(width, height):
-            continue
-        outline = filled_outline(component, size)
-        coverage = outline.histogram()[255] / (width * height)
-        if not .62 <= coverage <= .94:
-            continue
-        if any(l <= left and t <= top and r >= right and b >= bottom for _, (l, t, r, b) in mouths):
-            continue
-        mouths.append((component, box))
-    return mouths
-
-
-def transparent_bottle_mouths(contrast, reference):
-    """Recover an enclosed low-contrast rim using absolute RGB contrast."""
-    light = reference.convert("L").resize((1, 1), Image.Resampling.BOX).getpixel((0, 0)) >= 155
-    threshold = 14 if light else 10
-    edges = contrast.point(lambda value: 255 if value >= threshold else 0)
-    closed = edges.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
-    padded = ImageOps.expand(closed, 1, fill=0)
-    ImageDraw.floodfill(padded, (0, 0), 128)
-    enclosed = padded.crop((1, 1, contrast.width + 1, contrast.height + 1))
-    width, height = contrast.size
-    filled = {divmod(index, width) for index, value in enumerate(enclosed.getdata()) if value != 128}
-    candidates = product_candidates(filled, width, height, include_edges=False)
-    mouths = []
-    for component, box in bottle_mouth_candidates(candidates, contrast.size):
-        left, top, right, bottom = box
-        if min(left, top, width - right, height - bottom) < 2:
-            continue
-        outline = filled_outline(component, contrast.size)
-        border = ImageChops.subtract(outline.filter(ImageFilter.MaxFilter(7)), outline)
-        surroundings = contrast.histogram(border)
-        if sum(surroundings[:threshold]) >= .70 * sum(surroundings):
-            mouths.append((component, box))
-    return mouths
-
-
-def metal_nut_candidates(candidates, sample, reference):
-    """Require a bore and refine the outer contour using the metal's local color."""
-    width, height = sample.size
-    pixels, base = sample.load(), reference.load()
-    products = []
-    for component, (left, top, right, bottom) in candidates:
-        # A padded, filled mask lets the bore detector examine the dark opening.
-        box = (max(0, left - 2), max(0, top - 2), min(width, right + 2), min(height, bottom + 2))
-        outline = filled_outline(component, sample.size)
-        l, t, r, b = bore_interior(sample.crop(box), outline.crop(box)).getbbox() or (0, 0, 0, 0)
-        if min(r - l, b - t) < 4:
-            continue
-        cx, cy = (l + r) / 2 + box[0], (t + b) / 2 + box[1]
-        rx, ry = (r - l) / 2, (b - t) / 2
-        ring = [tuple(pixels[x, y][i] - base[x, y][i] for i in range(3))
-                for y, x in component if 1.3**2 <= ((x + .5 - cx) / rx)**2 + ((y + .5 - cy) / ry)**2 <= 1.9**2]
-        if not ring:
-            continue
-        color_axis = tuple(median(channel) for channel in zip(*ring))
-        strength = sum(channel * channel for channel in color_axis)
-        foreground = set(component)
-        if strength >= 18**2:
-            foreground = {
-                (y, x) for y, x in foreground
-                if sum((pixels[x, y][i] - base[x, y][i]) * color_axis[i] for i in range(3)) >= .34 * strength
-            }
-        parts = [part for part in product_candidates(foreground, width, height, include_edges=True)
-                 if part[1][0] < cx < part[1][2] and part[1][1] < cy < part[1][3]]
-        part = max(parts, key=lambda item: len(item[0]), default=(component, (left, top, right, bottom)))
-        products.append(trim_metal_nut_shadow(part, sample, (cx, cy)))
-    return products
-
-
-def trim_metal_nut_shadow(candidate, sample, center):
-    """Remove an extended one-sided projection relative to the bore-centered metal body."""
-    component, _ = candidate
-    cx, cy = center
-    sector_count = 24
-    extent = [0.0] * sector_count
-    tips = [None] * sector_count
-    observations = []
-    for y, x in component:
-        dx, dy = x + .5 - cx, y + .5 - cy
-        sector = int((atan2(dy, dx) % tau) * sector_count / tau) % sector_count
-        radius = hypot(dx, dy)
-        if radius > extent[sector]:
-            extent[sector] = radius
-            tips[sector] = x, y, dx / radius, dy / radius
-        observations.append((y, x, sector, radius))
-    typical = median(extent)
-    long = {i for i, radius in enumerate(extent) if radius > 1.65 * typical}
-    # Require a wide, strongly elongated tail. An isolated bent tine must not trigger trimming.
-    longest = max(extent)
-    if not typical or longest < 2.2 * typical:
-        return candidate
-    width, height = sample.size
-    pixels = sample.load()
-    soft = set()
-    for i in long:
-        x, y, dx, dy = tips[i]
-        ray = [(round(x + offset * dx), round(y + offset * dy)) for offset in (-1, 0, 1, 2)]
-        if all(0 <= x < width and 0 <= y < height for x, y in ray):
-            steps = [max(abs(a - b) for a, b in zip(pixels[before], pixels[after]))
-                     for before, after in zip(ray, ray[1:])]
-            if max(steps) <= 16:
-                soft.add(i)
-    if not any(all((i + shift) % sector_count in soft for shift in range(3)) for i in soft):
-        return candidate
-    # Include both shoulders of that projection, keeping the non-elongated metal outline intact.
-    shoulders = {(i + shift) % sector_count for i in soft for shift in (-1, 1)}
-    affected = soft | (shoulders - long)
-    limit = 1.22 * typical + 1
-    trimmed = {(y, x) for y, x, sector, radius in observations if sector not in affected or radius <= limit}
-    parts = [part for part in product_candidates(trimmed, *sample.size, include_edges=True)
-             if part[1][0] < cx < part[1][2] and part[1][1] < cy < part[1][3]]
-    return max(parts, key=lambda part: len(part[0]), default=candidate)
-
-
-def filled_outline(component, size):
-    silhouette = Image.new("L", size)
-    ImageDraw.Draw(silhouette).point([(x, y) for y, x in component], fill=255)
-    padded = ImageOps.expand(silhouette, 1, fill=0)
-    ImageDraw.floodfill(padded, (0, 0), 128)
-    return padded.crop((1, 1, size[0] + 1, size[1] + 1)).point(lambda value: 0 if value == 128 else 255)
-
-
-def product_candidates(foreground, width, height, *, include_edges):
-    minimum = max(24, width * height * .003)
-    candidates = []
-    while foreground:
-        component = [foreground.pop()]
-        for y, x in component:
-            for neighbor in ((y, x - 1), (y, x + 1), (y - 1, x), (y + 1, x)):
-                if neighbor in foreground:
-                    foreground.remove(neighbor)
-                    component.append(neighbor)
-        if not minimum <= len(component) <= .78 * width * height:
-            continue
-        ys, xs = zip(*component)
-        left, right = min(xs), max(xs)
-        top, bottom = min(ys), max(ys)
-        span_x, span_y = right - left + 1, bottom - top + 1
-        if not include_edges and (left == 0 or top == 0 or right == width - 1 or bottom == height - 1):
-            continue
-        if min(span_x, span_y) < max(5, .42 * max(span_x, span_y)):
-            continue
-        if len(component) < .22 * span_x * span_y:
-            continue
-        candidates.append((component, (left, top, right + 1, bottom + 1)))
-    return candidates
-
-
 def scaled_region(candidate, image, width, height, *, with_silhouette=False, margin=None, exact_outline=False):
     component, (left, top, right, bottom) = candidate
     scale_x, scale_y = image.width / width, image.height / height
@@ -352,7 +148,8 @@ def has_usable_detail(image):
 
 
 def detail_fraction(image):
-    gray = image.convert("L").resize((96, 96), Image.Resampling.BILINEAR)
+    luminance = image if image.mode == "L" else image.convert("L")
+    gray = luminance.resize((96, 96), Image.Resampling.BILINEAR)
     neutral, min_contrast = 128, 12
     laplacian = ImageFilter.Kernel((3, 3), (0, -1, 0, -1, 4, -1, 0, -1, 0), scale=1, offset=neutral)
     levels = gray.filter(laplacian).crop((1, 1, 95, 95)).histogram()

@@ -25,6 +25,15 @@ class ImageAnalysisTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
 
+    def test_retired_fastener_model_cannot_fall_back_to_rgb_scoring(self):
+        from factory_vision.vision.baseline import Baseline, VERSION
+
+        path = self.root / "legacy.npz"
+        metadata = {"version": VERSION, "fastener_archive": {"profile": "retired"}}
+        numpy.savez(path, metadata=json.dumps(metadata))
+        with self.assertRaisesRegex(ValueError, "Unsupported legacy fastener model"):
+            Baseline.load(path)
+
     def test_model_fits_and_calibrates_without_opening_final_test_images(self):
         from factory_vision.vision.baseline import Baseline
 

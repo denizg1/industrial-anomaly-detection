@@ -5,12 +5,33 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+/configs/fusion_development.json
 /data/
 /models/
-/results/
+# Only the frozen MVTec inputs are public. Keep captures and local runs private.
+/results/*
+!/results/mvtec_ad_split.json
+!/results/phase6_final/
+/results/phase6_final/*
+!/results/phase6_final/scores.json
+!/results/literature_comparison/
+/results/literature_comparison/*
+!/results/literature_comparison/validation_scores.csv
 /output/pdf/
+/output/defense_update/
+/output/**/*.pdf
 /CODEX_FACTORY_VISION_PROJECT_UPDATED.md
 .env
 .env.*
 *.sqlite
 *.sqlite3
+
+# Local inspection media and database sidecars
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[hH][eE][iI][cC]
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.sqlite3-*
+*.sqlite-*

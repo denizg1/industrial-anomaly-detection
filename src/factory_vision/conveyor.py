@@ -99,7 +99,7 @@ class RoutingState:
     primary_free_s: Decimal = ZERO
 
 
-def _route(result, product, threshold, timings, state, policy, emit):
+def _route(result, product, threshold, timings, state, policy, emit, risk_limit=None):
     injection = product.injection_time_s
     decision_time = injection + timings[PRIMARY].processing_time_s
 
@@ -120,6 +120,7 @@ def _route(result, product, threshold, timings, state, policy, emit):
             state.primary_free_s = arrival(point)
         return "on_time", start
 
+    slots = state.review_limit - state.reviews_used
     decision = result.decision
     emit(decision_time, "decision", policy, detail=decision.value if decision else result.error.value)
     primary_command = review_command = fallback_command = None
@@ -127,6 +128,30 @@ def _route(result, product, threshold, timings, state, policy, emit):
     output, outcome = "PASS", "passed"
     if decision is None:
         output, outcome = "ERROR", "error"
+    elif policy == "M5" and decision is not Decision.PASS:
+        # The M2 score band supplies the request. Only the router can see the live budget.
+        reject = decision is Decision.REJECT
+        if decision is Decision.REVIEW:
+            if slots and timings[REVIEW].deadline_met:
+                review_command, start = issue(REVIEW)
+                state.reviews_used += 1
+                output, outcome, exit_point = "REVIEW", "review", REVIEW
+            else:
+                fallback_reason = "review_deadline_missed" if slots else "review_capacity_exceeded"
+                reject = product.score >= risk_limit
+                outcome = "risk_pass"
+        if reject:
+            if timings[PRIMARY].deadline_met:
+                primary_command, start = issue(PRIMARY)
+            if primary_command == "on_time":
+                output, outcome, exit_point = "REJECT", "rejected", PRIMARY
+            elif timings[FALLBACK].deadline_met:
+                emit(decision_time, "fallback_requested", policy, FALLBACK,
+                     fallback_reason or primary_command or "deadline_missed")
+                fallback_command, start = issue(FALLBACK)
+                output, outcome, exit_point = "REJECT", "fallback_rejected", FALLBACK
+            else:
+                outcome = "no_reject_time"
     elif decision is Decision.REJECT:
         primary_command, start = issue(PRIMARY)
         outcome = primary_command
@@ -151,7 +176,33 @@ def _route(result, product, threshold, timings, state, policy, emit):
 
     exit_time = decision_time if output == "ERROR" else arrival(exit_point or FALLBACK)
     emit(exit_time, "output", policy, exit_point, output)
+    audit = {}
+    if risk_limit is not None:
+        reasons = [reason.value for reason in result.reasons]
+        if product.score is not None:
+            reasons.append("below_threshold" if product.score < threshold.tau else "at_or_above_threshold")
+            if not timings[PRIMARY].deadline_met:
+                reasons.append("deadline_missed")
+            if decision is Decision.REVIEW:
+                if not slots:
+                    reasons.append("review_capacity_exceeded")
+                if not timings[REVIEW].deadline_met:
+                    reasons.append("review_deadline_missed")
+                if policy == "M5" and fallback_reason:
+                    reasons.append("risk_reject" if product.score >= risk_limit else "risk_pass")
+            if primary_command == "rejector_busy":
+                reasons.append(primary_command)
+            if outcome == "no_reject_time" or fallback_command == "late":
+                reasons.append("fallback_deadline_missed")
+        audit = {
+            "routing_reasons": list(dict.fromkeys(reasons)),
+            "slots_before": slots, "slots_after": state.review_limit - state.reviews_used,
+            "risk_limit": risk_limit if policy == "M5" else None,
+            "commands": [point for point, status in ((PRIMARY, primary_command),
+                         (REVIEW, review_command), (FALLBACK, fallback_command)) if status],
+        }
     return {
+        **audit,
         "decision": decision.value if decision else None,
         "reason": result.reason.value,
         "decision_reasons": tuple(reason.value for reason in result.reasons),
@@ -201,21 +252,31 @@ def simulate(
     scenario: Scenario,
     observations: list[Observation],
     thresholds: Mapping[Category, CategoryThreshold],
-    seed: int,
+    seed: int, *, risk_limits=None, measured=False, include_baselines=False,
 ) -> dict:
     if len({observation.product_id for observation in observations}) != len(observations):
         raise ValueError("The conveyor requires a unique product ID for each observation.")
     capacity = int(len(observations) * scenario.review_capacity_ratio)
     generator = Random(f"{seed}:{scenario.name}")
     worker_free = ZERO
-    states = {policy: RoutingState(capacity) for policy in POLICIES}
+    policies = POLICIES if risk_limits is None else ("M3", "M4", "M5")
+    if risk_limits is not None and include_baselines:
+        policies = (*POLICIES, "M5")
+    states = {policy: RoutingState(capacity) for policy in policies}
     products = []
     events = []
 
     for index, observation in enumerate(observations):
         injection = index * scenario.injection_interval_s
         work_start = max(injection, worker_free)
-        processing = generator.choice(scenario.processing_times_s)
+        if measured:
+            if observation.decision_ms is None:
+                raise ValueError("Missing measured time")
+            processing = Decimal(str(observation.decision_ms)) / 1000
+            if not processing.is_finite() or processing < ZERO:
+                raise ValueError("Invalid measured time")
+        else:
+            processing = generator.choice(scenario.processing_times_s)
         decision_time = work_start + processing
         worker_free = decision_time
         timings = scenario.point_timings(decision_time - injection)
@@ -234,8 +295,9 @@ def simulate(
         emit(work_start, "processing_started")
         threshold = thresholds.get(observation.category)
         outcomes = {
-            policy: _route(decide(DecisionStrategy(policy), product, primary, thresholds),
-                           product, threshold, timings, state, policy, emit)
+            policy: _route(decide(DecisionStrategy.M2 if policy == "M5" else DecisionStrategy(policy), product, primary, thresholds),
+                           product, threshold, timings, state, policy, emit,
+                           None if risk_limits is None else risk_limits[product.category])
             for policy, state in states.items()
         }
         products.append({
@@ -272,5 +334,5 @@ def simulate(
         "products": products,
         "events": events,
         "routing": {policy: _routing_totals([row["policies"][policy] for row in products], capacity)
-                    for policy in POLICIES},
+                    for policy in policies},
     }

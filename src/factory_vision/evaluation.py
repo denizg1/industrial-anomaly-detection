@@ -60,7 +60,7 @@ def _summarize_group(name, category, group):
             commands[f"{point}_late_commands"] = sum(row[key] == "late" for row in outcomes)
         issued = sum(commands[f"{point}_issued_commands"] for point in COMMAND_FIELDS)
         late = sum(commands[f"{point}_late_commands"] for point in COMMAND_FIELDS)
-        decision_latencies = [row.get("measured_decision_by_policy_ms", {}).get(policy, row["measured_decision_ms"])
+        decision_latencies = [row.get("measured_decision_by_policy_ms", {}).get(policy, None if policy == "M5" else row["measured_decision_ms"])
                               for row in group]
         decision_mean, decision_p95, decision_max = _latencies([value for value in decision_latencies if value is not None])
         file_mean, file_p95, file_max = _latencies([

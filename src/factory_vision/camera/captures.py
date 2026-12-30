@@ -50,7 +50,10 @@ def save_capture(root: Path, image: Image.Image, category: Category, source: str
         clean.save(staged / "frame.png")
         (staged / "capture.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         if evidence is not None:
-            summary, first, selected = evidence
+            summary, first, selected, *extra = evidence
+            for view in extra:
+                view.crop.save(staged / f"shell-{view.frame}.png")
+                view.mask.save(staged / f"shell-{view.frame}-mask.png")
             first.crop.save(staged / "first.png")
             first.mask.save(staged / "first-mask.png")
             selected.mask.save(staged / "selected-mask.png")

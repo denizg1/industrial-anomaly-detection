@@ -28,7 +28,7 @@ def describe(name, scenario):
     }
 
 
-def demo_report():
+def demo_report(include_m5=False):
     scores = ("0.30", "0.91", "0.58", "0.62", "0.65", "0.97", "0.56", "0.28", "0.80", None)
     labels = ("normal", "anomalous", "normal", "anomalous", "normal",
               "anomalous", "anomalous", "normal", "anomalous", "normal")
@@ -42,7 +42,9 @@ def demo_report():
         for index, (category, (value, label)) in enumerate(product(Category, zip(scores, labels)))
     ]
     threshold = CategoryThreshold(Decimal("0.60"), Decimal("0.05"))
-    simulation = simulate(DEMO, products, dict.fromkeys(Category, threshold), 42)
+    simulation = simulate(DEMO, products, dict.fromkeys(Category, threshold), 42,
+                          risk_limits=dict.fromkeys(Category, threshold.tau) if include_m5 else None,
+                          include_baselines=include_m5)
     return {
         "metadata": {"dataset": "Sentetik demo", "model_id": None, "seed": 42,
                      "products": len(products)},
@@ -66,16 +68,35 @@ class ExperimentInputs:
         if self.has_academic_scores():
             _, _, scenarios = load_settings(self.config)
             sources["mvtec"] = [describe(name, scenario) for name, scenario in scenarios]
+            if self.config.with_name("m5_policy.json").is_file():
+                from ..m5 import low_capacity_runs
+
+                runs = dict(scenarios)
+                runs.update(low_capacity_runs(runs))
+                sources["m5"] = [describe(name, scenario) for name, scenario in runs.items()]
         return sources
 
-    def compare(self, source, scenario):
+    def compare(self, source, scenario, *, include_m5=False):
         if source == "demo" and scenario == DEMO.name:
-            return {"source": source, "scenario": scenario, **demo_report()}
+            return {"source": source, "scenario": scenario, **demo_report(include_m5)}
+        if source == "m5":
+            from ..m5 import Study, low_capacity_runs
+
+            name, clock, mix, order = scenario.split("|")
+            study = Study(self.manifest, self.config, self.scores)
+            study.runs.update(low_capacity_runs(study.runs))
+            return study.replay(name, clock, mix, int(order))
         if source != "mvtec":
             raise ValueError("Veri kaynağı veya senaryo geçersiz.")
         if not self.has_academic_scores():
             raise FileNotFoundError("Yerel MVTec AD skor dosyası, manifest veya deney ayarı bulunamadı.")
 
+        if include_m5 and self.config.with_name("m5_policy.json").is_file():
+            from ..m5 import Study
+            study = Study(self.manifest, self.config, self.scores)
+            report = study.replay(scenario, "synthetic", "full", study.seed, include_baselines=True)
+            report.update(source=source, scenario=scenario)
+            return report
         report = run(None, self.manifest, None, self.config, self.scores, scenario_name=scenario)
         return {
             "source": source, "scenario": scenario, "metadata": report["metadata"],

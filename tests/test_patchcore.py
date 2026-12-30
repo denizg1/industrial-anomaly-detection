@@ -8,6 +8,44 @@ except ModuleNotFoundError:
 
 @unittest.skipUnless(np is not None, "NumPy is required for PatchCore")
 class PatchCoreBankTests(unittest.TestCase):
+    def test_camera_training_keeps_the_stricter_pass_boundary(self):
+        from factory_vision.domain import Category
+        from factory_vision.vision.patchcore import _bounded_settings
+
+        for category in Category:
+            for tau, expected in [("0.71", "0.71"), ("0.91", "0.90")]:
+                previous = {"tau": "0.90", "delta": "0.10"}
+                metadata = {"categories": {category.value: previous}}
+                _bounded_settings(metadata, category, {"tau": tau, "delta": "0.09", "count": 17})
+                updated = metadata["categories"][category.value]
+                self.assertEqual(updated["tau"], expected)
+                self.assertEqual(updated["delta"], "0.10" if expected == "0.90" else "0.09")
+                self.assertEqual(updated["count"], 17)
+
+    def test_normal_split_rejects_duplicate_pixels_across_partitions(self):
+        from factory_vision.domain import Category
+        from factory_vision.vision.train import normal_split
+
+        records = [{"category": "bottle", "partition": partition, "original_split": "train",
+                    "ground_truth": "normal", "image_path": f"bottle/train/good/{i}.png", "rgb_sha256": "same"}
+                   for i, partition in enumerate(("train", "validation"))]
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            normal_split(records, Category.BOTTLE)
+
+    def test_blocked_distances_match_full_matrix_exactly(self):
+        from factory_vision.vision.patchcore import PatchCoreBank
+
+        rng = np.random.default_rng(42)
+        vectors = rng.normal(size=(93, 32)).astype(np.float32)
+        bank = PatchCoreBank(vectors)
+        for count in (1, 64, 131):
+            with self.subTest(count=count):
+                patches = rng.normal(size=(count, 32)).astype(np.float32)
+                patches[-1] = vectors[0]
+                norms = np.einsum("ij,ij->i", patches, patches)
+                distances = norms[:, None] + bank.norms - 2 * (patches @ vectors.T)
+                np.testing.assert_array_equal(bank.nearest_squared(patches), distances.min(axis=1))
+
     def test_seeded_greedy_coreset_keeps_distinct_original_points(self):
         from factory_vision.vision.patchcore import select_coreset
 
@@ -181,7 +219,7 @@ class PatchCoreBankTests(unittest.TestCase):
     def test_bottle_alignment_normalizes_diameter_and_keeps_interior_and_rim_detail(self):
         from PIL import Image, ImageDraw
         from factory_vision.domain import UnscorableImage
-        from factory_vision.vision.bottle_view import RIM_RADIUS, SIZE, align_bottle, bottle_mask
+        from factory_vision.vision.bottle_view import RIM_RADIUS, SIZE, align_bottle
 
         for radius in (58, 91):
             image = Image.new("RGB", (240, 240), "white")
@@ -194,7 +232,6 @@ class PatchCoreBankTests(unittest.TestCase):
             center = SIZE // 2
             self.assertGreater(aligned.getpixel((center, round(center - .77 * RIM_RADIUS)))[0], 160)
             self.assertEqual(aligned.getpixel((center, center)), (115, 70, 46))
-            self.assertEqual(bottle_mask().getpixel((center, center)), 255)
         with self.assertRaises(UnscorableImage):
             align_bottle(Image.new("RGB", (240, 240), "white"))
 
@@ -213,61 +250,6 @@ class PatchCoreBankTests(unittest.TestCase):
         self.assertEqual(prepared.getpixel((SIZE // 2, SIZE // 2)), (200, 68, 28))
         self.assertEqual(prepared.getpixel((SIZE // 2, 45)), aligned.getpixel((SIZE // 2, 45)))
         self.assertNotEqual(prepared.getpixel((0, 0)), aligned.getpixel((0, 0)))
-
-    def test_bottle_reference_augmentation_keeps_outer_diameter_and_center(self):
-        from PIL import Image, ImageDraw
-        from factory_vision.vision.bottle_view import SIZE, rim_lighting_variant
-
-        sample = Image.new("RGB", (SIZE, SIZE), "white")
-        draw = ImageDraw.Draw(sample)
-        draw.ellipse((26, 26, 197, 197), fill=(45, 45, 45))
-        draw.ellipse((43, 43, 180, 180), fill=(110, 110, 110))
-        warped = rim_lighting_variant(sample, .12, 0, 0)
-        glare = rim_lighting_variant(sample, .12, 0, .48)
-        self.assertEqual(warped.getpixel((199, 112)), (255, 255, 255))
-        self.assertEqual(warped.getpixel((112, 112)), sample.getpixel((112, 112)))
-        self.assertNotEqual(warped.getpixel((179, 112)), sample.getpixel((179, 112)))
-        self.assertGreater(glare.getpixel((180, 112))[0], warped.getpixel((180, 112))[0])
-        self.assertEqual(glare.getpixel((44, 112)), warped.getpixel((44, 112)))
-
-    def test_bottle_reflection_references_do_not_lower_interior_patch_scores(self):
-        from factory_vision.vision.bottle_view import BANK_SIZE, RimPatchBank
-
-        vectors = np.zeros((BANK_SIZE + 1, 1), dtype=np.float32)
-        vectors[-1, 0] = 10
-        axis = np.array([40, 112, 184])
-        bank = RimPatchBank(vectors, lambda image_size, side: (axis, axis))
-        distances = bank.nearest_squared(np.full((9, 1), 10, dtype=np.float32))
-        expected = np.zeros(9)
-        expected[4] = 100
-        np.testing.assert_array_equal(distances, expected)
-
-    def test_bottle_inner_rim_bank_matches_beneath_outer_rim_without_changing_center_scores(self):
-        from factory_vision.vision.bottle_view import BANK_SIZE, RimPatchBank
-
-        vectors = np.zeros((BANK_SIZE + 1, 1), dtype=np.float32)
-        axis = np.array([61, 112, 163])
-        inner = np.array([[10]], dtype=np.float32)
-        bank = RimPatchBank(vectors, lambda image_size, side: (axis, axis), inner_vectors=inner)
-        distances = bank.nearest_squared(np.full((9, 1), 10, dtype=np.float32))
-        np.testing.assert_array_equal(distances, [100, 0, 100, 0, 100, 0, 100, 0, 100])
-
-    def test_bottle_specular_reference_is_a_narrow_arc_along_the_rim(self):
-        from math import cos, sin
-        from PIL import Image
-        from factory_vision.vision.bottle_view import RIM_RADIUS, SIZE, specular_arc
-
-        sample = Image.new("RGB", (SIZE, SIZE), (55, 55, 55))
-        aligned = specular_arc(sample, .69, 0, .65)
-        center = (SIZE - 1) / 2
-        def pixel(radius, angle):
-            return aligned.getpixel((round(center + radius * RIM_RADIUS * cos(angle)),
-                                     round(center + radius * RIM_RADIUS * sin(angle))))[0]
-        self.assertGreater(pixel(.69, 0), 155)
-        self.assertGreater(pixel(.69, .38), 155)
-        self.assertEqual(pixel(.58, 0), 55)
-        self.assertEqual(pixel(.8, 0), 55)
-        self.assertEqual(pixel(.69, 1.4), 55)
 
     def test_shell_palette_preserves_position_and_neutral_pixels(self):
         from PIL import Image

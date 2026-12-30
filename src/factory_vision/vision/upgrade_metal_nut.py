@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from ..domain import Category
+from .train import read_training_image
 from .baseline import Baseline
 from .metal_nut import SIZE, fit, locate
 
@@ -60,17 +61,6 @@ def _manifest_split(manifest: dict) -> dict:
     }
 
 
-def _read(root: Path, row: dict) -> Image.Image:
-    path = (root / row["image_path"]).resolve()
-    if not path.is_relative_to(root):
-        raise ValueError(f"Image outside the dataset: {row['image_path']}")
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != row["sha256"]:
-        raise ValueError(f"Image differs from the frozen manifest: {row['image_path']}")
-    with Image.open(BytesIO(data)) as image:
-        return image.convert("RGB")
-
-
 def _synthetic(image: Image.Image, path: str, role: str):
     raster, cx, cy, radius = locate(image)
     scale_x, scale_y = image.width / SIZE, image.height / SIZE
@@ -110,7 +100,7 @@ def _probe(root, rows, role, bank, baseline):
     scored = []
     for row in rows:
         name = row["image_path"]
-        normal = _read(root, row)
+        normal = read_training_image(root, row)
         cases = [("normal", normal), *_synthetic(normal, name, role)]
         for label, image in cases:
             scored.append(Scores(label, name, *bank.components(image), float(baseline.score(CATEGORY, image))))
@@ -160,8 +150,8 @@ def upgrade(dataset: Path, manifest_file: Path, baseline_file: Path, output: Pat
             raise ValueError("Use the original RGB baseline as the input artifact.")
         inherited = {key: archive[key] for key in archive.files if key != "metadata"}
 
-    bank = fit((_read(root, row) for row in groups["train"]), SEED)
-    calibration = [_read(root, row) for row in groups["calibration"]]
+    bank = fit((read_training_image(root, row) for row in groups["train"]), SEED)
+    calibration = [read_training_image(root, row) for row in groups["calibration"]]
     scores = [bank.components(image) for image in calibration]
     profile_unit, texture_unit = (max(float(value), 0.001) for value in np.median(scores, axis=0))
     bank = replace(bank, profile_unit=profile_unit, texture_unit=texture_unit)

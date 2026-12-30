@@ -28,8 +28,29 @@ class Track:
     velocity: tuple[float, float] = (0., 0.)
     result: Optional[dict] = None
     observed_ns: Optional[int] = None
+    deadline_ns: Optional[int] = None
     selection: FrameSelection = field(default_factory=FrameSelection)
     pending_record: Optional[tuple] = None
+
+    def observe(self, now_ns, direction, size, travel_ns):
+        """Start timing at full entry, tightening the deadline if the product moves ahead."""
+        if direction != STATIONARY:
+            axis, sign = DIRECTIONS[direction]
+            low, high = self.region.box[axis], self.region.box[axis + 2]
+            span = size[axis]
+            if self.observed_ns is None and (low <= 0 if sign > 0 else high >= span):
+                return
+            # Treat the full visible path as the configured travel distance.
+            path = max(1, span - (high - low))
+            left = span - high if sign > 0 else low
+            deadline = now_ns + round(travel_ns * min(1, max(0, left / path)))
+            self.deadline_ns = deadline if self.deadline_ns is None else min(self.deadline_ns, deadline)
+        if self.observed_ns is None:
+            self.observed_ns = now_ns
+
+    @property
+    def priority(self):
+        return self.deadline_ns if self.deadline_ns is not None else self.observed_ns
 
     def predicted(self, frame):
         return tuple(p + v * (frame - self.frame) for p, v in zip(self.region.circle[:2], self.velocity))
@@ -50,7 +71,7 @@ class ConveyorTracker:
             absent_since = track.vacant_since_ns if self.stationary and image is not None else track.missing_since_ns
             if absent_since is None or now_ns - absent_since <= REACQUIRE_NS:
                 active.append(track)
-            elif track.result is None:
+            elif track.result is None and track.selection.best is not None:
                 expired.append(track)
         self.tracks = active + expired
         predictions = [track.predicted(self.frame) for track in active]

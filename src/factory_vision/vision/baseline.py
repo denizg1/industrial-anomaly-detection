@@ -10,7 +10,6 @@ import numpy as np
 from PIL import Image
 
 from ..domain import Category, CategoryThreshold
-from .archive_models import FastenerArchiveBank
 from .metal_nut import MetalNutBank
 
 
@@ -59,7 +58,7 @@ class PatchBank:
 class Baseline:
     identifier: str
     manifest_sha256: str
-    banks: dict[Category, Union[PatchBank, MetalNutBank, FastenerArchiveBank]]
+    banks: dict[Category, Union[PatchBank, MetalNutBank]]
     thresholds: dict[Category, CategoryThreshold]
 
     @classmethod
@@ -68,6 +67,8 @@ class Baseline:
             metadata = json.loads(artifact["metadata"].item())
             if metadata["version"] != VERSION:
                 raise ValueError(f"Unsupported image model version {metadata['version']}")
+            if "fastener_archive" in metadata:
+                raise ValueError("Unsupported legacy fastener model")
             banks = {}
             thresholds = {}
             for category in Category:
@@ -89,8 +90,6 @@ class Baseline:
                 )
             if "metal_nut_upgrade" in metadata:
                 banks[Category.METAL_NUT] = MetalNutBank.load(artifact, metadata["metal_nut_upgrade"])
-            if "fastener_archive" in metadata:
-                banks[Category.METAL_NUT] = FastenerArchiveBank.load(artifact, metadata["fastener_archive"])
         return cls(metadata["identifier"], metadata["manifest_sha256"], banks, thresholds)
 
     def score(self, category: Category, image: Image.Image) -> Decimal:

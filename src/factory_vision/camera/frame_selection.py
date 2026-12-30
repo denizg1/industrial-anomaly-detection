@@ -1,13 +1,13 @@
 """Choose a scoreable belt frame before the simulated sorting deadline."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from math import cos, sin, tau
 from statistics import median
 from typing import Optional
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from ..domain import Category
+from ..domain import Category, UnscorableImage
 from .live import detail_fraction, is_hazelnut_shell
 
 
@@ -36,6 +36,22 @@ class Candidate:
     issue: Optional[str] = None
     glare_fraction: Optional[float] = None
     saturated_fraction: Optional[float] = None
+    rim_radius: Optional[float] = None
+    rim_contrast: Optional[float] = None
+
+
+def check_rim(candidate):
+    """Check optical quality only. Never rank frames by their defect score."""
+    from ..vision.bottle_view import align_bottle, RIM_RADIUS
+    from ..vision.bottle_fracture import _unwrap, RADII, MIN_RIM_CONTRAST, rim_contrast
+
+    try:
+        aligned, (_, _, step) = align_bottle(candidate.crop)
+    except UnscorableImage as exc:
+        return replace(candidate, issue=str(exc))
+    contrast = rim_contrast(_unwrap(aligned)[:len(RADII)])
+    return replace(candidate, rim_radius=step * RIM_RADIUS, rim_contrast=contrast,
+                   issue="bottle_rim_low_contrast" if contrast < MIN_RIM_CONTRAST else None)
 
 
 def hazelnut_shell_mask(crop, mask):
@@ -110,7 +126,8 @@ def highlight_fractions(crop, small_mask):
 
 def candidate_frame(image, region, box, frame, captured_ns, acquisition_ns, *, category, issue=None, glare_aware=False):
     crop = image.crop(box)
-    detail = detail_fraction(crop)
+    luminance = crop.convert("L")
+    detail = detail_fraction(luminance)
     sx = region.silhouette.width / image.width
     sy = region.silhouette.height / image.height
     mask = region.silhouette.transform(crop.size, Image.Transform.AFFINE, (sx, 0, sx * box[0], 0, sy, sy * box[1]))
@@ -119,7 +136,7 @@ def candidate_frame(image, region, box, frame, captured_ns, acquisition_ns, *, c
     elif category == Category.BOTTLE:
         mask = bottle_lip_mask(crop, mask, (region.circle[0] - box[0], region.circle[1] - box[1]))
     small_mask = mask.resize((96, 96))
-    histogram = crop.convert("L").resize((96, 96)).histogram(small_mask.point(lambda pixel: 255 if pixel >= 128 else 0))
+    histogram = luminance.resize((96, 96)).histogram(small_mask.point(lambda pixel: 255 if pixel >= 128 else 0))
     clipped = (sum(histogram[:8]) + sum(histogram[248:])) / max(1, sum(histogram))
     quality = detail - .25 * clipped
     glare = saturated = None
@@ -142,6 +159,27 @@ class FrameSelection:
     circle: Optional[tuple] = None
     count: int = 0
     started_ns: Optional[int] = None
+    shell_frames: list = field(default_factory=list)
+    rim_frames: list = field(default_factory=list)
+    rim_checks: list = field(default_factory=list)
+    check_ns: int = 0
+    alternate: Optional[tuple] = None
+
+    def _rank_rims(self):
+        # At a fixed camera distance a sudden diameter jump often means the
+        # detector switched between inner and outer rings. Prefer a consensus.
+        def compatible(a, b):
+            return min(a, b) >= .8 * max(a, b)
+
+        def rank(entry):
+            frame = entry[0]
+            votes = sum(compatible(frame.rim_radius, other[0].rim_radius) for other in self.rim_frames)
+            return votes, frame.quality, frame.rim_contrast
+
+        ranked = sorted(self.rim_frames, key=rank, reverse=True)
+        self.best, self.image, self.box, self.circle = ranked[0]
+        self.alternate = next((entry for entry in ranked[1:] if
+                               compatible(self.best.rim_radius, entry[0].rim_radius)), None)
 
     def offer(self, candidate, image, box, circle):
         if self.started_ns is None:
@@ -150,6 +188,10 @@ class FrameSelection:
             self.first = candidate
         if not candidate.issue:
             self.count += 1
+            if candidate.rim_radius is not None:
+                self.rim_frames.append((candidate, image, box, circle))
+                self._rank_rims()
+                return
         if self.best is None or (not candidate.issue, candidate.quality) > (not self.best.issue, self.best.quality):
             self.best, self.image, self.box, self.circle = candidate, image, box, circle
 
@@ -165,6 +207,8 @@ class FrameSelection:
             return limit_reason
         if self.count >= MAX_CANDIDATES:
             return "candidate_limit"
+        if policy == "adaptive" and self.alternate is not None:
+            return "stable_rim"
         if (policy == "adaptive" or (finish_early and not self.best.issue)) and now_ns + next_frame_ns >= limit_ns:
             return limit_reason
         return None

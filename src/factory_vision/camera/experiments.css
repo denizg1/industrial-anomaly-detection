@@ -122,3 +122,19 @@ meter::-moz-meter-bar { background: #80bba1; }
   .conveyor li + li::before { right: auto; left: .7rem; top: auto; bottom: 100%; content: "↓"; }
   .product-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.report-picker { max-width: 32rem; }
+#archive-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .9rem;
+  margin-bottom: 1.3rem;
+}
+#archive-controls select { margin: .35rem 0 0; }
+#archive-data :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+#archive-data tbody tr:hover { background: #23372c; }
+#archive-data [data-result="PASS"] { color: #94dab5; }
+#archive-data [data-result="REJECT"] { color: #ffaf9c; }
+#archive-data [data-result="REVIEW"] { color: #ffd085; }
+#archive-data .table-scroll { max-height: 29rem; }
+#archive-data thead th { position: sticky; top: 0; background: #17231d; }

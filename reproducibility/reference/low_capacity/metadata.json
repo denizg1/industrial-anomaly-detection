@@ -1,0 +1,44 @@
+{
+  "model_id": "patchcore-resnet18-v1-0c8d5ee744fb",
+  "host": {
+    "os": "Darwin",
+    "os_release": "27.2.0",
+    "architecture": "arm64",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "pillow": "11.3.0"
+  },
+  "policy": {
+    "rule": "M5-1",
+    "manifest": "0c8d5ee744fb08f5e0733048d9583f6e4d0aacc5ff16e717dfc6a182058dc6e6",
+    "validation": "ec00e47e3bee9ab028c4d927aa68a680ad4d3c7ad496656c3c5ebf02d5502aa9",
+    "model": "0082865a1d208932786f44f5eda8065d4c6825c2886a1d0cd7154d38eee7ccef",
+    "thresholds": {
+      "metal_nut": {
+        "n": 44,
+        "q95": "2.357294797897339",
+        "delta": "0.009542346000671387"
+      },
+      "hazelnut": {
+        "n": 79,
+        "q95": "2.6063389778137207",
+        "delta": "0.02356851100921631"
+      },
+      "bottle": {
+        "n": 42,
+        "q95": "1.7930374145507812",
+        "delta": "0.08372294902801514"
+      }
+    }
+  },
+  "scores_sha256": "7952b701b287e055ad63dc34267cb940a56494ed8a089614fbec8ab74216ad5b",
+  "config_sha256": "cbe4d4748dfdc981b7a64678d1fe2754eb4cf96cbcad16923abd8bf48a886d00",
+  "review_overrides": {
+    "nominal-review-0pct": "0",
+    "nominal-review-1pct": "0.01",
+    "tight_deadline-review-0pct": "0",
+    "tight_deadline-review-1pct": "0.01",
+    "increased_processing-review-0pct": "0",
+    "increased_processing-review-1pct": "0.01"
+  }
+}

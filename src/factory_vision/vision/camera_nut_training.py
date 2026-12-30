@@ -100,8 +100,7 @@ def train(base_path, capture_dir, product_ids, validation_ids, output):
         "review_margin_source": "combined color and lighting profile",
     }
     metadata["identifier"] = f"{CAMERA_NUT_PROFILE}-{digest.hexdigest()[:12]}"
-    save_artifact(output, arrays, metadata)
-    return metadata
+    return save_artifact(output, arrays, metadata)
 
 
 def main(argv=None):

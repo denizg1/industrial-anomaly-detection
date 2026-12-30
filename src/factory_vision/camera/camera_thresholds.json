@@ -1,0 +1,131 @@
+{
+  "manifest_sha256": "0c8d5ee744fb08f5e0733048d9583f6e4d0aacc5ff16e717dfc6a182058dc6e6",
+  "models": {
+    "hybrid-fracture-v1-camera-bottle-palette-v1-b6985aa0a5b4": {
+      "raw": {
+        "metal_nut": {
+          "tau": "0.923750043",
+          "delta": "0.123750043",
+          "scored": 44,
+          "total": 44
+        },
+        "hazelnut": {
+          "tau": "0.883889407",
+          "delta": "0.233889407",
+          "scored": 78,
+          "total": 79
+        },
+        "bottle": {
+          "tau": "0.864266956",
+          "delta": "0.130722529",
+          "scored": 42,
+          "total": 42
+        }
+      },
+      "filtered": {
+        "metal_nut": {
+          "tau": "0.931443512",
+          "delta": "0.131443512",
+          "scored": 44,
+          "total": 44
+        },
+        "hazelnut": {
+          "tau": "0.896517009",
+          "delta": "0.246517009",
+          "scored": 72,
+          "total": 79
+        },
+        "bottle": {
+          "tau": "0.881507174",
+          "delta": "0.129160840",
+          "scored": 42,
+          "total": 42
+        }
+      }
+    },
+    "camera-bottle-palette-v1-b6985aa0a5b4": {
+      "raw": {
+        "metal_nut": {
+          "tau": "2.263990402",
+          "delta": "0.011520028",
+          "scored": 44,
+          "total": 44
+        },
+        "hazelnut": {
+          "tau": "2.490389109",
+          "delta": "0.012886882",
+          "scored": 79,
+          "total": 79
+        },
+        "bottle": {
+          "tau": "1.731379986",
+          "delta": "0.034239769",
+          "scored": 42,
+          "total": 42
+        }
+      },
+      "filtered": {
+        "metal_nut": {
+          "tau": "2.260647535",
+          "delta": "0.008236885",
+          "scored": 44,
+          "total": 44
+        },
+        "hazelnut": {
+          "tau": "2.537663460",
+          "delta": "0.012245297",
+          "scored": 76,
+          "total": 79
+        },
+        "bottle": {
+          "tau": "1.731379986",
+          "delta": "0.034239769",
+          "scored": 42,
+          "total": 42
+        }
+      }
+    },
+    "patchcore-resnet18-v1-0c8d5ee744fb": {
+      "raw": {
+        "metal_nut": {
+          "tau": "2.357295275",
+          "delta": "0.009541869",
+          "scored": 44,
+          "total": 44
+        },
+        "hazelnut": {
+          "tau": "2.606340408",
+          "delta": "0.023569822",
+          "scored": 79,
+          "total": 79
+        },
+        "bottle": {
+          "tau": "1.793034196",
+          "delta": "0.083723724",
+          "scored": 42,
+          "total": 42
+        }
+      },
+      "filtered": {
+        "metal_nut": {
+          "tau": "2.357295275",
+          "delta": "0.009541869",
+          "scored": 44,
+          "total": 44
+        },
+        "hazelnut": {
+          "tau": "2.683156013",
+          "delta": "0.018142819",
+          "scored": 73,
+          "total": 79
+        },
+        "bottle": {
+          "tau": "1.793034196",
+          "delta": "0.083723724",
+          "scored": 42,
+          "total": 42
+        }
+      }
+    }
+  }
+}

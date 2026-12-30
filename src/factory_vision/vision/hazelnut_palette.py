@@ -1,15 +1,9 @@
 """Recolor local MVTec hazelnuts using the measured camera palette."""
 
-import argparse
-import json
-import shutil
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
 import numpy as np
 from PIL import Image
 
-from .train import read_training_image
+from .palette_export import export_cli, export_variants
 
 
 # Shell RGB medians from 79 archive validation images and four camera crops.
@@ -40,48 +34,14 @@ def recolor_shell(image, strength=1.0):
 
 
 def export_palette(dataset, manifest, output):
-    if output.exists():
-        raise ValueError(f"Palette export already exists: {output}")
-    dataset = dataset.resolve()
-    records = [row for row in json.loads(manifest.read_text())["records"] if row["category"] == "hazelnut"]
-    if not records:
-        raise ValueError("The manifest has no Hazelnut images.")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as temporary:
-        staged = Path(temporary) / "palette"
-        staged.mkdir()
-        for row in records:
-            path = staged / row["image_path"]
-            path.parent.mkdir(parents=True, exist_ok=True)
-            recolor_shell(read_training_image(dataset, row)).save(path)
-        for name in ("ground_truth", "license.txt", "readme.txt"):
-            source = dataset / "hazelnut" / name
-            target = staged / "hazelnut" / name
-            if source.is_dir():
-                shutil.copytree(source, target)
-            else:
-                shutil.copy2(source, target)
-        metadata = {
-            "palette_version": PALETTE_VERSION, "reference_shell_rgb": REFERENCE_RGB,
-            "camera_shell_rgb": CAMERA_RGB, "palette_rgb": PALETTE_RGB, "camera_capture_prefixes": CAMERA_CAPTURES,
-            "images": len(records),
-        }
-        (staged / "palette.json").write_text(json.dumps(metadata, indent=2) + "\n")
-        staged.rename(output)
-    return metadata
+    return export_variants(dataset, manifest, output, "hazelnut", {"": recolor_shell}, {
+        "palette_version": PALETTE_VERSION, "reference_shell_rgb": REFERENCE_RGB,
+        "camera_shell_rgb": CAMERA_RGB, "palette_rgb": PALETTE_RGB, "camera_capture_prefixes": CAMERA_CAPTURES,
+    }, "images")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dataset", type=Path)
-    parser.add_argument("manifest", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    try:
-        metadata = export_palette(args.dataset, args.manifest, args.output)
-    except (OSError, ValueError, KeyError) as error:
-        parser.error(str(error))
-    print(f"Exported {metadata['images']} recolored Hazelnut images: {args.output}")
+    export_cli(__doc__, export_palette, "Exported {images} recolored Hazelnut images: {output}")
 
 
 if __name__ == "__main__":

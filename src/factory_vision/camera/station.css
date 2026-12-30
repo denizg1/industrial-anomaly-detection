@@ -97,6 +97,22 @@ button { cursor: pointer; }
 button.primary { background: #b7e8c6; border-color: #b7e8c6; color: #14291c; font-weight: 650; }
 button.primary.stop { background: #b92d36; border-color: #f05c63; color: #fff; }
 button:disabled { opacity: .5; cursor: default; }
+.model-options { border: 0; padding: 0; margin: 0 0 .75rem; min-width: 0; }
+.model-options legend { font-weight: 650; padding: 0; margin-bottom: .4rem; }
+.model-options input { accent-color: #b7e8c6; }
+#capture-control { position: relative; margin-bottom: .85rem; }
+#capture { margin: 0; }
+#capture-control.needs-model { cursor: not-allowed; }
+.needs-model #capture { pointer-events: none; }
+#model-hint {
+  position: absolute; bottom: calc(100% + .4rem); left: 0; right: 0; z-index: 3;
+  padding: .6rem; border: 1px solid #597269; border-radius: 6px;
+  background: #111a16; color: #fff; font-size: .9rem; text-align: center;
+  visibility: hidden; pointer-events: none;
+}
+.needs-model:is(:hover, :focus) #model-hint { visibility: visible; }
+#belt-products button { margin-bottom: .25rem; text-align: left; }
+#belt-products button[aria-pressed="true"] { border-color: #b7e8c6; background: #28483b; }
 #status, #result p { color: #bbd1c5; overflow-wrap: anywhere; margin: .4rem 0; }
 h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
 input[type="file"] { width: 100%; margin-bottom: .9rem; font: inherit; }
